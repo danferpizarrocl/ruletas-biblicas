@@ -16,18 +16,21 @@
   --bg:#f4f1ec; --card:#ffffff; --ink:#1f1b16; --muted:#6b6459; --line:#ddd6ca;
   --accent:#9c3d2e; --accent-ink:#ffffff; --ok:#2f7d4f; --prod:#c0392b;
   --display:"Fraunces", Georgia, serif; --body:"Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --glass:rgba(31,27,22,.55); --glass-line:rgba(255,255,255,.35); --glass-ink:#fff; --glass-exp:rgba(186,117,23,.78); --glass-expl:rgba(250,199,117,.8);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#16130f; --card:#201c17; --ink:#f0eadf; --muted:#a79d8d; --line:#3a332a;
     --accent:#d9735f; --accent-ink:#1a0f0b; --ok:#6fcf97; --prod:#ef6b5b;
+    --glass:rgba(255,255,255,.14); --glass-line:rgba(255,255,255,.35); --glass-ink:#fff; --glass-exp:rgba(239,159,39,.38); --glass-expl:rgba(250,199,117,.7);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#16130f; --card:#201c17; --ink:#f0eadf; --muted:#a79d8d; --line:#3a332a;
   --accent:#d9735f; --accent-ink:#1a0f0b; --ok:#6fcf97; --prod:#ef6b5b;
+    --glass:rgba(255,255,255,.14); --glass-line:rgba(255,255,255,.35); --glass-ink:#fff; --glass-exp:rgba(239,159,39,.38); --glass-expl:rgba(250,199,117,.7);
   color-scheme: dark;
 }
 *{box-sizing:border-box}
@@ -122,12 +125,18 @@ details summary{cursor:pointer;font-weight:600}
 .win-btns .btn{padding:12px;font-weight:600}
 .home-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}
 header{padding-right:100px}
-#v-shorts-prod,#v-long-prod{padding-bottom:80px}
+main{padding-bottom:130px}
+#v-shorts-prod,#v-long-prod{padding-bottom:180px}
+.gfab{position:fixed;right:16px;z-index:12;border:1px solid var(--glass-line);border-radius:999px;background:var(--glass);color:var(--glass-ink);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font:inherit;font-weight:700;font-size:15px;height:46px;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.gfab svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#backbtn{bottom:20px;padding:0 16px}
+#homebtn{width:46px;padding:0}
+
 #gearbtn{position:fixed;top:12px;right:60px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;z-index:12;cursor:pointer;padding:0}
 #gearbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #themebtn{position:fixed;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;z-index:12;cursor:pointer;padding:0}
 #themebtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#expfab{position:fixed;right:16px;bottom:20px;z-index:12;border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:700;font-size:15px;padding:12px 18px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+#expfab{position:fixed;right:16px;bottom:128px;z-index:12;border:1px solid var(--glass-expl);border-radius:999px;background:var(--glass-exp);color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font:inherit;font-weight:700;font-size:15px;padding:12px 18px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
 #expfab svg,#expblock svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #expblock{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:18}
 #expblock .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:360px;width:100%;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
@@ -163,7 +172,6 @@ header{padding-right:100px}
 </main>
 
 <main id="v-shorts" hidden>
-  <div class="backrow"><button class="btn" type="button" data-go="home">← Inicio</button></div>
 
   <header>
     <h1>Ruleta de Shorts</h1>
@@ -229,7 +237,6 @@ header{padding-right:100px}
 </main>
 
 <main id="v-long" hidden>
-  <div class="backrow"><button class="btn" type="button" data-go="home">← Inicio</button></div>
 
   <header>
     <h1>Ruleta de videos largos</h1>
@@ -277,7 +284,6 @@ header{padding-right:100px}
 </main>
 
 <main id="v-shorts-prod" hidden>
-  <div class="backrow"><button class="btn" type="button" data-go="shorts">← Volver a la ruleta</button></div>
   <header><h1>Shorts en producción</h1></header>
   <section class="card" aria-labelledby="h-prod">
     <h2 id="h-prod"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h12l-2 4 2 4H5"/></svg>En producción</h2>
@@ -286,7 +292,6 @@ header{padding-right:100px}
 </main>
 
 <main id="v-shorts-done" hidden>
-  <div class="backrow"><button class="btn" type="button" data-go="shorts">← Volver a la ruleta</button></div>
   <header><h1>Shorts terminados</h1></header>
   <section class="card" aria-labelledby="h-done">
     <h2 id="h-done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Terminados</h2>
@@ -296,7 +301,6 @@ header{padding-right:100px}
 </main>
 
 <main id="v-long-prod" hidden>
-  <div class="backrow"><button class="btn" type="button" data-go="long">← Volver a la ruleta</button></div>
   <header><h1>Videos largos en producción</h1></header>
   <section class="card" aria-labelledby="L-h-prod">
     <h2 id="L-h-prod"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h12l-2 4 2 4H5"/></svg>En producción</h2>
@@ -305,7 +309,6 @@ header{padding-right:100px}
 </main>
 
 <main id="v-long-done" hidden>
-  <div class="backrow"><button class="btn" type="button" data-go="long">← Volver a la ruleta</button></div>
   <header><h1>Videos largos terminados</h1></header>
   <section class="card" aria-labelledby="L-h-done">
     <h2 id="L-h-done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Terminados</h2>
@@ -315,7 +318,6 @@ header{padding-right:100px}
 </main>
 
 <main id="v-config" hidden>
-  <div class="backrow"><button class="btn" type="button" data-go="back">← Volver</button></div>
   <header><h1>Configuración</h1></header>
   <section class="card" aria-labelledby="h-cfg-s">
     <h2 id="h-cfg-s"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>Shorts</h2>
@@ -364,7 +366,6 @@ header{padding-right:100px}
 </main>
 
 <main id="v-backup" hidden>
-  <div class="backrow"><button class="btn" type="button" data-go="home">← Inicio</button></div>
   <header><h1>Respaldo de datos</h1></header>
   <section class="card bk" aria-labelledby="h-exp">
     <h2 id="h-exp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>Exportar datos</h2>
@@ -406,6 +407,8 @@ header{padding-right:100px}
 </div>
 <button id="gearbtn" type="button" aria-label="Configuración" data-go="config"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 <button id="themebtn" type="button" aria-label="Cambiar a modo oscuro"></button>
+<button id="homebtn" class="gfab" type="button" aria-label="Inicio" data-go="home" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></button>
+<button id="backbtn" class="gfab" type="button" data-go="back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Volver</button>
 <button id="expfab" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg><span id="expfab-t">Exportar</span></button>
 <div id="expblock" hidden role="dialog" aria-modal="true" aria-labelledby="expblock-t">
   <div class="box">
@@ -1460,10 +1463,14 @@ window.LongPend=function(){ return ofStatus("pend").length; };
     try{ document.getElementById("cnt-shorts").textContent=window.ShortsPend()+" pendientes en la ruleta"; }catch(e){}
     try{ document.getElementById("cnt-long").textContent=window.LongPend()+" temas pendientes"; }catch(e){}
   }
+  var UP={"shorts-prod":"shorts","shorts-done":"shorts","long-prod":"long","long-done":"long"};
+  function backOf(v){ return v==="config" ? (prev||"home") : (UP[v]||"home"); }
   function go(v){
-    if(v==="back") v=prev||"home";
+    if(v==="back") v=backOf(cur);
     if(v==="config" && cur!=="config") prev=cur;
     cur=v;
+    var hb=document.getElementById("homebtn"), bb=document.getElementById("backbtn"), showBack=(v!=="home" && backOf(v)!=="home");
+    hb.hidden=(v==="home"); bb.hidden=!showBack; hb.style.bottom=showBack?"74px":"20px";
     for(var k in V){ document.getElementById(V[k]).hidden=(k!==v); }
     window.scrollTo(0,0);
     if(v==="backup") window.fillBackup();
