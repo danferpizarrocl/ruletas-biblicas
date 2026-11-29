@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruletas bíblicas</title>
+<meta name="theme-color" content="#5b2a86">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<script src="version.js"></script>
+<style>
+/* Plan: herramienta de una columna. Ruleta, short elegido, en producción, calculadora, pendientes, terminados plegados. */
+:root{
+  --bg:#f4f1ec; --card:#ffffff; --ink:#1f1b16; --muted:#6b6459; --line:#ddd6ca;
+  --accent:#9c3d2e; --accent-ink:#ffffff; --ok:#2f7d4f; --prod:#c0392b;
+  --display:"Fraunces", Georgia, serif; --body:"Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#16130f; --card:#201c17; --ink:#f0eadf; --muted:#a79d8d; --line:#3a332a;
+    --accent:#d9735f; --accent-ink:#1a0f0b; --ok:#6fcf97; --prod:#ef6b5b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16130f; --card:#201c17; --ink:#f0eadf; --muted:#a79d8d; --line:#3a332a;
+  --accent:#d9735f; --accent-ink:#1a0f0b; --ok:#6fcf97; --prod:#ef6b5b;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;padding:16px}
+main{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-family:var(--display);font-size:28px;line-height:1.15;margin:4px 0 0;text-wrap:balance}
+.sub{color:var(--muted);margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.card h2{font-family:var(--display);font-size:19px;margin:0;display:flex;align-items:center;gap:8px;padding-bottom:6px;border-bottom:2px solid var(--ink);width:fit-content;max-width:100%}
+.card h2 svg{width:18px;height:18px;flex:none;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wheel-wrap{position:relative;width:min(100%,360px);aspect-ratio:1;margin:0 auto}
+canvas{width:100%;height:100%;display:block}
+.pointer{position:absolute;left:50%;top:-4px;transform:translateX(-50%);width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:22px solid var(--ink);filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+button{font:inherit;cursor:pointer}
+.spin{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:14px 18px;font-weight:700;font-size:18px}
+.spin:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.big{font-family:var(--display);font-size:22px;line-height:1.2;text-wrap:balance}
+.tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;color:#fff;width:fit-content}
+.tag.prod{background:var(--prod)} .tag.done{background:var(--ok)}
+.btn{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 12px}
+.btn.main{background:var(--prod);border-color:var(--prod);color:#fff}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.danger{border-color:var(--prod);color:var(--prod)}
+.btn.sm{padding:5px 9px;font-size:14px}
+.stepper{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.stepper b{min-width:34px;text-align:center;font-size:18px;font-variant-numeric:tabular-nums}
+.stepper .lab{color:var(--muted);font-size:14px}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.calc label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+select,input[type=text]{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-width:0}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.stat b{display:block;font-family:var(--display);font-size:24px;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--muted)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+li{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+li.prod{border-color:var(--prod);border-width:2px}
+li .top{display:flex;gap:10px;align-items:flex-start}
+li .n{font-weight:700;min-width:26px;font-variant-numeric:tabular-nums}
+li .t{flex:1;overflow-wrap:anywhere}
+li .t.click{cursor:pointer}
+li .dot{width:10px;height:10px;border-radius:50%;flex:none;margin-top:7px}
+li .acts{display:flex;gap:6px;flex-wrap:wrap}
+li.edit .top{flex-wrap:wrap}
+li.edit input[type=text]{flex:1 1 200px}
+.note{font-size:13px;color:var(--muted);margin:0}
+.when{font-size:13px;color:var(--muted)}
+li .t.b{font-weight:700}
+textarea{font:inherit;font-size:14px;width:100%;min-height:200px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:14px;z-index:20}
+details summary{cursor:pointer;font-weight:600}
+.add{display:flex;gap:8px;flex-wrap:wrap}
+.add input[type=text]{flex:1 1 200px}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+#ov div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;max-width:360px;display:flex;flex-direction:column;gap:14px}
+#ov p{margin:0}
+@media (prefers-reduced-motion: reduce){ *{scroll-behavior:auto} }
+
+/* Inicio y ruleta de videos largos */
+#v-home{min-height:calc(100vh - 32px);min-height:calc(100dvh - 32px)}
+#v-home header h1{font-size:18px}
+.home-btns{flex:1;display:flex;flex-direction:column;gap:14px}
+.home-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:18px;min-height:200px}
+.home-btn svg{width:min(42vw,26vh);height:min(42vw,26vh);max-width:220px;max-height:220px;flex:none;stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.home-btn b{display:block;font-family:var(--display);font-size:30px;line-height:1.2}
+.home-btn span{display:block;font-size:16px;color:var(--muted)}
+.home-btn:active{transform:scale(.99)}
+.backrow{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.fbwrap{margin-top:16px}
+.home-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.home-foot .ver{font-size:13px;color:var(--muted)}
+.bk textarea{min-height:140px}
+#splash{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:50;transition:opacity .35s}
+#splash img{width:160px;height:160px;border-radius:36px}
+#splash h1{margin:6px 0 0}
+#splash.out{opacity:0;pointer-events:none}
+
+.stage{font-weight:700;font-size:15px;color:var(--muted);margin:0}
+.legend li{flex-direction:row;align-items:center;gap:10px;padding:6px 10px}
+.legend li.empty{opacity:.5;text-decoration:line-through}
+.legend .cnt{margin-left:auto;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;margin-top:7px}
+.legend .dot{margin-top:0}
+</style>
+</head>
+<body>
+<div id="splash" aria-hidden="true"><img src="icons/icon-512.png" alt=""><h1 id="sp-name"></h1><p class="sub" id="sp-ver"></p></div>
+<main id="v-home">
+  <header>
+    <h1>¿Qué vas a producir hoy?</h1>
+  </header>
+  <div class="home-btns">
+    <button class="home-btn" type="button" data-go="shorts"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><div><b>Shorts</b><span id="cnt-shorts"></span></div></button>
+    <button class="home-btn" type="button" data-go="long"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg><div><b>Videos largos</b><span id="cnt-long"></span></div></button>
+  </div>
+  <div class="home-foot"><button class="btn sm" type="button" data-go="backup">Respaldo de datos</button><span class="ver" id="ver"></span></div>
+</main>
+
+<main id="v-shorts" hidden>
+  <div class="backrow"><button class="btn" type="button" data-go="home">← Inicio</button><button class="btn" type="button" id="btn-done" data-go="shorts-done">Terminados</button></div>
+
+  <header>
+    <h1>Ruleta de Shorts bíblicos</h1>
+    <p class="sub">Gira, haz ese Short y márcalo como terminado.</p>
+  </header>
+
+  <section class="card" aria-labelledby="h-rul">
+    <h2 id="h-rul"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg>Ruleta</h2>
+    <p class="stage" id="stage"></p>
+    <div class="wheel-wrap">
+      <canvas id="wheel" aria-label="Ruleta con los Shorts pendientes"></canvas>
+      <div class="pointer" aria-hidden="true"></div>
+    </div>
+    <button class="spin" id="spin">Girar</button>
+    <button class="btn" id="back" type="button" hidden>← Volver a temas</button>
+    <ul class="legend" id="legend"></ul>
+    <p class="note" id="pend-note"></p>
+  </section>
+
+  <section class="card" aria-labelledby="h-res" aria-live="polite">
+    <h2 id="h-res"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16l-7-4-7 4z"/></svg>Short elegido</h2>
+    <div id="result" style="display:flex;flex-direction:column;gap:10px"><span class="sub">Todavía no has girado.</span></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-prod">
+    <h2 id="h-prod"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h12l-2 4 2 4H5"/></svg>En producción</h2>
+    <ul id="prod"></ul>
+  </section>
+
+  <section class="card" aria-labelledby="h-img">
+    <h2 id="h-img"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/></svg>Imágenes por Short</h2>
+    <p class="note">Valor automático: una imagen por clip animado. Puedes cambiarlo a mano en cada Short.</p>
+    <div class="calc">
+      <label>Duración del Short
+        <select id="dur"><option value="60">60 s</option><option value="75">75 s</option><option value="90">90 s</option></select>
+      </label>
+      <label>Largo de cada clip
+        <select id="clip"><option value="8">8 s</option><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option></select>
+      </label>
+    </div>
+    <div class="stepper" id="pdrow"></div>
+    <div class="stats">
+      <div class="stat"><b id="s1">9</b><span>imágenes automáticas por Short</span></div>
+      <div class="stat"><b id="s2">36</b><span>imágenes por día (promedio real)</span></div>
+      <div class="stat"><b id="s4">8</b><span>días que faltan</span></div>
+      <div class="stat"><b id="s3">0</b><span>imágenes totales que faltan</span></div>
+    </div>
+    <p class="note">Los totales suman las imágenes reales (con tus cambios a mano) de los Shorts pendientes y en producción. Las imágenes por día son un promedio de lo que falta, no un plan exacto. Falta confirmar el largo máximo real de clip en Gemini.</p>
+  </section>
+
+  <section class="card" aria-labelledby="h-list">
+    <h2 id="h-list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>Pendientes</h2>
+    <div class="chips" id="chips" role="group" aria-label="Filtrar por formato"></div>
+    <ul id="list"></ul>
+    <div class="add">
+      <input type="text" id="newt" placeholder="Título de una idea nueva" aria-label="Título de la idea nueva">
+      <select id="newf" aria-label="Formato de la idea nueva"></select>
+      <select id="newtm" aria-label="Tema de la idea nueva"></select>
+      <button class="btn" id="addbtn">Agregar</button>
+    </div>
+    <p class="note">Editar y borrar ideas se hace desde esta lista. Para tocar uno en producción o terminado, primero devuélvelo.</p>
+  </section>
+
+
+
+  <section class="card" aria-labelledby="h-tpl">
+    <h2 id="h-tpl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Prompt general</h2>
+    <p class="note">Se rellena solo con cada Short al apretar "Copiar prompt". Campos disponibles: {numero} {titulo} {formato} {imagenes} {duracion} {clip}.</p>
+    <textarea id="tpl" aria-label="Plantilla del prompt general"></textarea>
+    <div class="row"><button class="btn danger" id="tplrst" type="button">Restaurar plantilla original</button></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-rst">
+    <h2 id="h-rst"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M20 20v-6h-6"/><path d="M20 10A8 8 0 0 0 6 6L4 10M4 14a8 8 0 0 0 14 4l2-4"/></svg>Resetear</h2>
+    <div class="row">
+      <button class="btn danger" id="rstall">Resetear todo</button>
+      <button class="btn danger" id="rstideas">Restaurar la lista base</button>
+    </div>
+    <p class="note">"Resetear todo" deja todos como pendientes y conserva tus ideas y tus cantidades de imágenes. "Restaurar" vuelve a la lista base (59 ideas: las de Jesús más el #4 ya terminado) y borra estados y cantidades. Todo se guarda solo en este navegador.</p>
+  </section>
+</main>
+
+<main id="v-long" hidden>
+  <div class="backrow"><button class="btn" type="button" data-go="home">← Inicio</button><button class="btn" type="button" id="L-btn-done" data-go="long-done">Terminados</button></div>
+
+  <header>
+    <h1>Ruleta de videos largos bíblicos</h1>
+    <p class="sub">Gira la categoría, gira el tema y haz ese video.</p>
+  </header>
+
+  <section class="card" aria-labelledby="L-h-rul">
+    <h2 id="L-h-rul"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg>Ruleta</h2>
+    <p class="stage" id="L-stage"></p>
+    <div class="wheel-wrap">
+      <canvas id="L-wheel" aria-label="Ruleta"></canvas>
+      <div class="pointer" aria-hidden="true"></div>
+    </div>
+    <button class="spin" id="L-spin">Girar</button>
+    <button class="btn" id="L-back" type="button" hidden>← Volver a categorías</button>
+    <ul class="legend" id="L-legend"></ul>
+    <p class="note" id="L-pend-note"></p>
+  </section>
+
+  <section class="card" aria-labelledby="L-h-res" aria-live="polite">
+    <h2 id="L-h-res"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16l-7-4-7 4z"/></svg>Elegido</h2>
+    <div id="L-result" style="display:flex;flex-direction:column;gap:10px"><span class="sub">Todavía no has girado.</span></div>
+  </section>
+
+  <section class="card" aria-labelledby="L-h-prod">
+    <h2 id="L-h-prod"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h12l-2 4 2 4H5"/></svg>En producción</h2>
+    <ul id="L-prod"></ul>
+  </section>
+
+  <section class="card" aria-labelledby="L-h-list">
+    <h2 id="L-h-list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>Pendientes</h2>
+    <div class="chips" id="L-chips" role="group" aria-label="Filtrar por categoría"></div>
+    <ul id="L-list"></ul>
+    <p class="note">Editar y borrar temas se hace desde esta lista. Para tocar uno en producción o terminado, primero devuélvelo.</p>
+  </section>
+
+
+
+  <section class="card" aria-labelledby="L-h-tpl">
+    <h2 id="L-h-tpl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Prompt general</h2>
+    <p class="note">Se rellena solo con cada video al apretar "Copiar prompt". Campos disponibles: {numero} {titulo} {categoria} {duracion}.</p>
+    <textarea id="L-tpl" aria-label="Plantilla del prompt general"></textarea>
+    <div class="row"><button class="btn danger" id="L-tplrst" type="button">Restaurar plantilla original</button></div>
+  </section>
+
+  <section class="card" aria-labelledby="L-h-rst">
+    <h2 id="L-h-rst"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M20 20v-6h-6"/><path d="M20 10A8 8 0 0 0 6 6L4 10M4 14a8 8 0 0 0 14 4l2-4"/></svg>Resetear</h2>
+    <div class="row">
+      <button class="btn danger" id="L-rstall">Resetear todo</button>
+      <button class="btn danger" id="L-rstideas">Restaurar la lista base</button>
+    </div>
+    <p class="note">"Resetear todo" deja todos los temas como pendientes y conserva tus ediciones. "Restaurar" vuelve a los 140 temas originales y borra estados y ediciones. Todo se guarda solo en este navegador.</p>
+  </section>
+</main>
+
+<main id="v-shorts-done" hidden>
+  <div class="backrow"><button class="btn" type="button" data-go="shorts">← Volver a la ruleta</button></div>
+  <header><h1>Shorts terminados</h1></header>
+  <section class="card" aria-labelledby="h-done">
+    <h2 id="h-done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Terminados</h2>
+    <p class="note" id="donesum"></p>
+    <ul id="done"></ul>
+  </section>
+</main>
+
+<main id="v-long-done" hidden>
+  <div class="backrow"><button class="btn" type="button" data-go="long">← Volver a la ruleta</button></div>
+  <header><h1>Videos largos terminados</h1></header>
+  <section class="card" aria-labelledby="L-h-done">
+    <h2 id="L-h-done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Terminados</h2>
+    <p class="note" id="L-donesum"></p>
+    <ul id="L-done"></ul>
+  </section>
+</main>
+
+<main id="v-backup" hidden>
+  <div class="backrow"><button class="btn" type="button" data-go="home">← Inicio</button></div>
+  <header><h1>Respaldo de datos</h1></header>
+  <section class="card bk" aria-labelledby="h-exp">
+    <h2 id="h-exp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>Exportar datos</h2>
+    <p class="note">Copia este texto con tu progreso de Shorts y de videos largos para pasarlo a otro dispositivo.</p>
+    <textarea id="bk-out" readonly aria-label="Datos exportados"></textarea>
+    <div class="row"><button class="btn main" type="button" id="bk-copy">Copiar datos</button></div>
+  </section>
+  <section class="card bk" aria-labelledby="h-imp">
+    <h2 id="h-imp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 19h16"/></svg>Importar datos</h2>
+    <p class="note">Pega aquí el texto que copiaste con «Exportar datos» (desde la app de Claude o desde otro dispositivo). Reemplaza todo lo que tiene esta app en este dispositivo.</p>
+    <textarea id="bk-in" aria-label="Datos para importar" placeholder="Pega aquí tus datos"></textarea>
+    <p class="note" id="bk-err" style="color:var(--prod)" hidden></p>
+    <div class="row"><button class="btn main" type="button" id="bk-imp">Importar</button></div>
+  </section>
+</main>
+
+<main class="fbwrap">
+  <section class="card" id="fb" hidden aria-labelledby="h-fb">
+    <h2 id="h-fb"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>Texto para copiar</h2>
+    <p class="note">Este navegador no permitió copiar solo. Selecciona el texto y cópialo a mano.</p>
+    <textarea id="fbta" readonly aria-label="Texto para copiar"></textarea>
+    <button class="btn" id="fbclose" type="button">Cerrar</button>
+  </section>
+  <section class="card" id="L-fb" hidden aria-labelledby="L-h-fb">
+    <h2 id="L-h-fb"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>Texto para copiar</h2>
+    <p class="note">Este navegador no permitió copiar solo. Selecciona el texto y cópialo a mano.</p>
+    <textarea id="L-fbta" readonly aria-label="Texto para copiar"></textarea>
+    <button class="btn" id="L-fbclose" type="button">Cerrar</button>
+  </section>
+</main>
+
+<div id="toast" hidden role="status"></div>
+<div id="ov" hidden role="dialog" aria-modal="true" aria-labelledby="ovmsg">
+  <div>
+    <p id="ovmsg"></p>
+    <div class="row"><button class="btn main" id="ovyes">Sí, hacerlo</button><button class="btn" id="ovno">Cancelar</button></div>
+  </div>
+</div>
+
+<script>
+/* ===== Ruleta de Shorts (sin cambios) ===== */
+(function(){
+var FORMATS = {
+  A:{name:"Historia bíblica",hex:"#8a3b2a"},
+  B:{name:"Jesús",hex:"#2f5d8a"},
+  C:{name:"Parábola",hex:"#5b7a2f"},
+  D:{name:"¿Sabías que…?",hex:"#7a4a8a"},
+  E:{name:"Consuelo y reflexión",hex:"#a8742a"}
+};
+var ALL50 = [
+ ["A","David vs. Goliat: lo que casi nadie nota del combate"],
+ ["A","Noé: ¿cuánto tardó realmente en construir el arca?"],
+ ["A","Jonás: el pez no fue lo más raro de la historia"],
+ ["A","Daniel en el foso de los leones"],
+ ["A","José vendido por sus hermanos: de esclavo a gobernante"],
+ ["A","Moisés y el mar Rojo"],
+ ["A","Sansón y su secreto"],
+ ["A","Job: el hombre que lo perdió todo"],
+ ["B","El primer milagro de Jesús: agua en vino"],
+ ["B","Jesús camina sobre el agua"],
+ ["B","La resurrección de Lázaro"],
+ ["B","Las 3 tentaciones en el desierto"],
+ ["B","La mujer del pozo: Jesús rompe las reglas de su época"],
+ ["B","La última cena: lo que cada apóstol vivió esa noche"],
+ ["B","Los 7 \"Yo soy\" de Jesús"],
+ ["B","Qué dijo Jesús en la cruz: las 7 frases"],
+ ["C","El hijo pródigo"],
+ ["C","El buen samaritano"],
+ ["C","La oveja perdida"],
+ ["C","El sembrador"],
+ ["C","Los talentos"],
+ ["D","¿Cuántos libros tiene la Biblia y quién los escribió?"],
+ ["D","Los 12 apóstoles: qué fue de cada uno"],
+ ["D","Lugares reales de la Biblia que existen hoy"],
+ ["D","Mujeres valientes de la Biblia: Ester, Rut y Débora"],
+ ["D","Por qué la Biblia se escribió en 3 idiomas"],
+ ["E","Salmo 23 explicado verso a verso"],
+ ["E","Qué dice la Biblia cuando sientes miedo"],
+ ["E","Oración corta para empezar el día"],
+ ["E","Filipenses 4:13: lo que realmente significa"],
+ ["B","Jesús calma la tormenta"],
+ ["B","La multiplicación de los panes y los peces"],
+ ["B","El bautismo de Jesús"],
+ ["B","Las Bienaventuranzas: el Sermón del Monte"],
+ ["B","Jesús sana al ciego de nacimiento"],
+ ["B","Zaqueo: el recaudador que cambió de vida"],
+ ["B","La mujer sorprendida en adulterio: «el que esté sin pecado»"],
+ ["B","Jesús lava los pies de sus discípulos"],
+ ["B","La oración en Getsemaní"],
+ ["B","Jesús ante Pilato"],
+ ["B","La tumba vacía: lo que vieron las mujeres"],
+ ["B","El camino a Emaús"],
+ ["B","Pedro: la negación y el perdón de Jesús"],
+ ["B","La transfiguración en el monte"],
+ ["B","El paralítico bajado por el techo"],
+ ["B","La entrada a Jerusalén"],
+ ["B","Jesús expulsa a los mercaderes del templo"],
+ ["B","El joven rico"],
+ ["B","Nicodemo: «nacer de nuevo»"],
+ ["B","Jesús y los niños"]
+].map(function(x,i){return {n:i+1,f:x[0],t:x[1]};});
+
+/* Lista base: solo Jesús (+ el #4 ya producido). Los números no se mueven. */
+var REMOVE={1:1,2:1,3:1,5:1,6:1,7:1,8:1,17:1,18:1,19:1,20:1,21:1,22:1,23:1,24:1,25:1,26:1,27:1,28:1,29:1,30:1};
+var DONE_SEED=[4,11,12,13,15,16,33,55];
+var NEWNUMS=[1,2,3,5,6,7,8,17,18,19,20,21,22,23,24,25,26,27,28,29,30,51,52,53,54,55,56,57,58,59];
+var NEW30 = [
+ "La pesca milagrosa y el llamado de Pedro","Jesús sana a un leproso","La fe del centurión romano","La hija de Jairo y la mujer del flujo de sangre","El hijo de la viuda de Naín","El endemoniado de Gadara",
+ "Bartimeo, el ciego que no se calló","Los diez leprosos: solo uno volvió","El paralítico de Betesda: 38 años esperando","La mujer cananea: la fe que insistió","La higuera sin fruto","El hombre de la mano seca",
+ "El nacimiento de Jesús en Belén","Los magos de Oriente","Jesús a los 12 años en el templo","Mateo: el cobrador que dejó todo","El Padrenuestro","Marta y María: lo necesario","La viuda y sus dos monedas","El mandamiento más grande","«Venid a mí»: descanso para los cansados","Pedro confiesa quién es Jesús",
+ "Jesús llora por Jerusalén","El arresto: el beso de Judas","El ladrón en la cruz: «hoy estarás conmigo»","Tomás: «Señor mío y Dios mío»","Desayuno con los discípulos en la orilla","La Gran Comisión","La ascensión de Jesús","«Paz a vosotros»: Jesús con los discípulos encerrados"
+].map(function(t,i){return {n:NEWNUMS[i],f:"B",t:t};});
+var DEFAULTS = ALL50.filter(function(x){ return !REMOVE[x.n]; }).concat(NEW30).sort(function(a,b){return a.n-b.n;});
+
+/* Temas de la doble ruleta de Shorts. Cada Short de la lista base tiene su tema por número; los que agregues o edites guardan el suyo. */
+var TEMAS = [
+  {id:1,name:"Nacimiento y comienzos",hex:"#2f5d8a"},
+  {id:2,name:"Milagros y sanaciones",hex:"#5b7a2f"},
+  {id:3,name:"Enseñanzas y parábolas",hex:"#a8742a"},
+  {id:4,name:"Encuentros con Jesús",hex:"#7a4a8a"},
+  {id:5,name:"Pasión y cruz",hex:"#8a3b2a"},
+  {id:6,name:"Resurrección y después",hex:"#2f7a74"},
+  {id:7,name:"Otros temas",hex:"#6e5634"}
+];
+var TEMA_BASE = {};
+[[1,[1,12,22,23,24,25,33]],[2,[2,3,5,6,7,8,9,10,11,17,18,19,20,21,31,32,35,45]],[3,[15,26,29,30,34,44,50,51]],
+ [4,[13,27,28,36,37,48,49]],[5,[14,16,38,39,40,43,46,47,52,53,54]],[6,[41,42,55,56,57,58,59]],[7,[4]]
+].forEach(function(g){ g[1].forEach(function(n){ TEMA_BASE[n]=g[0]; }); });
+
+var DEFTPL = [
+ "Short religioso #{numero} — {titulo}",
+ "Formato: {formato}. Duración: {duracion} s. Imágenes: {imagenes} (un clip de {clip} s por imagen).",
+ "Estilo visual: realista (fotorrealista, cinematográfico, luz natural, época y vestimenta coherentes con el contexto histórico).",
+ "",
+ "1) Investiga primero el acontecimiento: texto bíblico, contexto histórico y datos verificados, con fuente. Marca como \"no comprobado\" lo que no puedas confirmar. No inventes.",
+ "2) Con esa información, escribe el guion del Short: gancho en los primeros 3 s, estructura según el formato y cierre. Tono respetuoso.",
+ "3) Divide el guion en {imagenes} escenas y entrégame el prompt de animación del clip de {clip} s para cada una.",
+ "4) Último ítem: entrégame, para cada escena, el prompt de imagen vertical 9:16, sin texto legible, numerado por escena.",
+ "",
+ "Antes de pasar de una etapa a otra, muéstrame lo hecho y espera mi aprobación."
+].join("\n");
+
+/* ---------- Estado ---------- */
+var KEY="sb-state-v2", S=load(), editing=null, filter="ALL", spinning=false, rot=0;
+function load(){
+  var s=null;
+  try{ s=JSON.parse(localStorage.getItem(KEY)); }catch(e){}
+  if(!s||typeof s!=="object"){
+    s={status:{},images:{},ideas:null,last:null,dur:90,clip:10};
+    try{ var old=JSON.parse(localStorage.getItem("shorts-biblia-hechos")||"{}"); for(var k in old){ s.status[k]="done"; } }catch(e){}
+  }
+  s.status=s.status||{}; s.images=s.images||{}; s.dur=s.dur||90; s.clip=s.clip||10; s.perday=s.perday||4; s.times=s.times||{};
+  mergeNew(s);
+  mergeJesus(s);
+  mergeRenum(s);
+  mergeDone3(s);
+  mergeDone4(s);
+  mergeDone5(s);
+  return s;
+}
+/* Una sola vez: pasa #14, #17, #26, #29 y #58 (lote de 5 Shorts) a Terminados. No quita ninguna otra idea. */
+function mergeDone5(s){
+  if(s.done5) return;
+  s.done5=true; s.status=s.status||{}; s.times=s.times||{};
+  [14,17,26,29,58].forEach(function(n){ if((s.status[n]||"pend")!=="done"){ s.status[n]="done"; var t=s.times[n]||{}; t.t=Date.now(); s.times[n]=t; } });
+  try{ localStorage.setItem(KEY,JSON.stringify(s)); }catch(e){}
+}
+/* Una sola vez: pasa #47 (Short 1), #52 (Short 2) y #54 (Short 3) a Terminados. No quita ninguna otra idea. */
+function mergeDone4(s){
+  if(s.done4) return;
+  s.done4=true; s.status=s.status||{}; s.times=s.times||{};
+  [47,52,54].forEach(function(n){ if((s.status[n]||"pend")!=="done"){ s.status[n]="done"; var t=s.times[n]||{}; t.t=Date.now(); s.times[n]=t; } });
+  try{ localStorage.setItem(KEY,JSON.stringify(s)); }catch(e){}
+}
+/* Una sola vez: pasa #13, #15 y #55 a Terminados (sus proyectos de CapCut ya están armados). No toca nada más. */
+function mergeDone3(s){
+  if(s.done3) return;
+  s.done3=true; s.status=s.status||{}; s.times=s.times||{};
+  [13,15,55].forEach(function(n){ if((s.status[n]||"pend")!=="done"){ s.status[n]="done"; var t=s.times[n]||{}; t.t=Date.now(); s.times[n]=t; } });
+  try{ localStorage.setItem(KEY,JSON.stringify(s)); }catch(e){}
+}
+/* Suma una sola vez los temas nuevos (#31-#50) a quien ya tenga ideas propias guardadas, sin borrar ni repetir nada. */
+function mergeNew(s){
+  if(s.merged50) return;
+  if(s.ideas){
+    var mx=0, titles={};
+    s.ideas.forEach(function(x){ if(x.n>mx) mx=x.n; titles[x.t]=1; });
+    DEFAULTS.forEach(function(x){ if(x.n>30 && !titles[x.t]){ mx++; s.ideas.push({n:mx,f:x.f,t:x.t}); } });
+  }
+  s.merged50=true;
+  try{ localStorage.setItem(KEY,JSON.stringify(s)); }catch(e){}
+}
+/* Una sola vez: deja solo Jesús, suma las 30 nuevas y pasa las ya realizadas a Terminados. No toca nada que ya esté en producción o terminado. */
+function mergeJesus(s){
+  if(s.jesus80) return;
+  var orig={}; ALL50.forEach(function(x){ orig[x.n]=x.t; });
+  function st(n){ return s.status[n]||"pend"; }
+  if(s.ideas){
+    s.ideas=s.ideas.filter(function(x){ return !(REMOVE[x.n] && orig[x.n]===x.t && st(x.n)==="pend"); });
+    var mx=0, titles={}; s.ideas.forEach(function(x){ if(x.n>mx) mx=x.n; titles[x.t]=1; });
+    var used={}; s.ideas.forEach(function(x){ used[x.n]=1; });
+    NEW30.forEach(function(x){ if(titles[x.t]) return; var n=x.n; if(used[n]){ mx=Math.max(mx,80)+1; n=mx; } used[n]=1; s.ideas.push({n:n,f:x.f,t:x.t}); });
+  } else {
+    var keep=ALL50.filter(function(x){ return REMOVE[x.n] && st(x.n)!=="pend"; });
+    if(keep.length){ s.ideas=DEFAULTS.concat(keep).map(function(x){return {n:x.n,f:x.f,t:x.t};}).sort(function(a,b){return a.n-b.n;}); }
+  }
+  DONE_SEED.forEach(function(n){ if(st(n)!=="done"){ s.status[n]="done"; s.times=s.times||{}; var t=s.times[n]||{}; t.t=t.t||Date.now(); s.times[n]=t; } });
+  s.jesus80=true; s.renum=true;
+  try{ localStorage.setItem(KEY,JSON.stringify(s)); }catch(e){}
+}
+/* Una sola vez, para navegadores que ya migraron: las 30 nuevas pasan de #51-#80 a los números que quedaron vacíos (y #51-#59). Solo mueve las que siguen intactas y cuyo número destino esté libre. */
+function mergeRenum(s){
+  if(s.renum) return;
+  s.renum=true;
+  s.status=s.status||{}; s.images=s.images||{}; s.times=s.times||{};
+  if(!s.ideas){
+    var touched=false;
+    for(var i=0;i<NEW30.length;i++){ var o=51+i; if(s.status[o]||s.images[o]!=null||s.times[o]) touched=true; }
+    if(touched){ s.ideas=ALL50.filter(function(x){ return !REMOVE[x.n]; }).map(function(x){return {n:x.n,f:x.f,t:x.t};}).concat(NEW30.map(function(x,i){return {n:51+i,f:x.f,t:x.t};})); }
+  }
+  if(s.ideas){
+    NEW30.forEach(function(x,i){
+      var o=51+i, item=null, taken=false;
+      s.ideas.forEach(function(y){ if(y.n===o && y.t===x.t) item=y; if(y.n===x.n) taken=true; });
+      if(!item || o===x.n || taken) return;
+      item.n=x.n;
+      ["status","images","times"].forEach(function(k){ if(s[k][o]!=null){ s[k][x.n]=s[k][o]; delete s[k][o]; } });
+      if(s.last===o) s.last=x.n;
+    });
+    s.ideas.sort(function(a,b){return a.n-b.n;});
+  }
+  try{ localStorage.setItem(KEY,JSON.stringify(s)); }catch(e){}
+}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function ideas(){ return S.ideas||DEFAULTS; }
+function own(){ if(!S.ideas){ S.ideas=DEFAULTS.map(function(x){ var o={n:x.n,f:x.f,t:x.t}; if(x.tm) o.tm=x.tm; return o; }); } return S.ideas; }
+function tema(p){ return p.tm||TEMA_BASE[p.n]||7; }
+function temaObj(id){ for(var i=0;i<TEMAS.length;i++){ if(TEMAS[i].id===id) return TEMAS[i]; } return TEMAS[6]; }
+function pendT(id){ return ofStatus("pend").filter(function(x){ return tema(x)===id; }); }
+function wheelItems(){
+  if(S.tcat==null) return TEMAS.filter(function(t){ return pendT(t.id).length>0; }).map(function(t){ return {id:t.id,label:String(t.id),hex:t.hex}; });
+  var hx=temaObj(S.tcat).hex; return pendT(S.tcat).map(function(x){ return {id:x.n,label:String(x.n),hex:hx}; });
+}
+function temaSelect(sel){
+  var s=document.createElement("select");
+  TEMAS.forEach(function(t){ var o=document.createElement("option"); o.value=t.id; o.textContent=t.id+". "+t.name; if(t.id===sel) o.selected=true; s.appendChild(o); });
+  return s;
+}
+function byN(n){ var a=ideas(); for(var i=0;i<a.length;i++){ if(a[i].n===n) return a[i]; } return null; }
+function ofStatus(st){ return ideas().filter(function(x){ return (S.status[x.n]||"pend")===st; }); }
+function auto(){ return Math.max(1,Math.ceil(S.dur/S.clip)); }
+function imgs(n){ return S.images[n]!=null?S.images[n]:auto(); }
+function setImgs(n,v){ S.images[n]=Math.max(1,Math.min(99,v)); save(); render(); }
+function setStatus(n,st){
+  if(st==="pend"){ delete S.status[n]; delete S.times[n]; }
+  else { S.status[n]=st; var t=S.times[n]||{}; if(st==="prod"){ t={a:Date.now()}; } else { t.t=Date.now(); } S.times[n]=t; }
+  save(); render();
+}
+function fmt(ts){ try{ return new Date(ts).toLocaleString("es-CL",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}); }catch(e){ return ""; } }
+function whenText(p){ var t=S.times[p.n]; if(!t) return ""; var s=""; if(t.a) s+="Asignado: "+fmt(t.a); if(t.t) s+=(s?" · ":"")+"Terminado: "+fmt(t.t); return s; }
+function nameOf(p){ return "Short religioso #"+p.n+" — "+p.t; }
+function fillTpl(p){
+  var m={numero:p.n,titulo:p.t,formato:(FORMATS[p.f]||{name:""}).name,imagenes:imgs(p.n),duracion:S.dur,clip:S.clip};
+  var s=S.tpl||DEFTPL; for(var k in m){ s=s.split("{"+k+"}").join(String(m[k])); } return s;
+}
+function toast(msg){
+  var t=document.getElementById("toast"); t.textContent=msg; t.hidden=false;
+  clearTimeout(toast.h); toast.h=setTimeout(function(){ t.hidden=true; },1800);
+}
+function copyText(txt){
+  function fallback(){ var fb=document.getElementById("fb"), ta=document.getElementById("fbta"); ta.value=txt; fb.hidden=false; ta.focus(); ta.select(); fb.scrollIntoView({behavior:"smooth"}); }
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ toast("Copiado"); },fallback); }
+    else fallback();
+  }catch(e){ fallback(); }
+}
+
+/* ---------- Ruleta ---------- */
+var canvas=document.getElementById("wheel"), ctx=canvas.getContext("2d");
+function size(){ var dpr=window.devicePixelRatio||1, w=canvas.clientWidth; canvas.width=w*dpr; canvas.height=w*dpr; draw(); }
+function draw(){
+  var P=wheelItems(), N=P.length, W=canvas.width, c=W/2, r=c-6*(W/360);
+  ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,W,W); ctx.translate(c,c);
+  if(!N){
+    ctx.beginPath(); ctx.arc(0,0,r,0,2*Math.PI); ctx.fillStyle="#8a8478"; ctx.fill();
+    ctx.fillStyle="#fff"; ctx.font="700 "+Math.round(W*0.06)+"px system-ui, sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillText("Sin pendientes",0,0); return;
+  }
+  var SEG=2*Math.PI/N; ctx.rotate(rot);
+  for(var i=0;i<N;i++){
+    var a0=-Math.PI/2+i*SEG, a1=a0+SEG;
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,r,a0,a1); ctx.closePath();
+    ctx.fillStyle=P[i].hex; ctx.fill();
+    if(S.tcat!=null && i%2===1){ ctx.fillStyle="rgba(0,0,0,.22)"; ctx.fill(); }
+    ctx.strokeStyle="rgba(255,255,255,.55)"; ctx.lineWidth=1; ctx.stroke();
+    ctx.save(); ctx.rotate(a0+SEG/2); ctx.translate(r*0.82,0);
+    var fs=Math.round(W*(N>20?0.047:N>10?0.06:0.075));
+    ctx.fillStyle="#fff"; ctx.font="700 "+fs+"px system-ui, sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillText(P[i].label,0,0); ctx.restore();
+  }
+  ctx.beginPath(); ctx.arc(0,0,W*0.06,0,2*Math.PI); ctx.fillStyle="#fff"; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle="rgba(0,0,0,.25)"; ctx.stroke();
+}
+function spin(){
+  if(spinning) return;
+  var P=wheelItems(); if(!P.length) return; var stage2=S.tcat!=null;
+  var N=P.length, SEG=2*Math.PI/N, idx=Math.floor(Math.random()*N), pick=P[idx];
+  var TWO=2*Math.PI, target=-(idx+0.5)*SEG;
+  var cur=((rot%TWO)+TWO)%TWO, tgt=((target%TWO)+TWO)%TWO;
+  var delta=(tgt-cur+TWO)%TWO+TWO*(5+Math.floor(Math.random()*3));
+  var start=rot, t0=null, dur=4600;
+  spinning=true; document.getElementById("spin").disabled=true; document.getElementById("back").disabled=true;
+  var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function end(){
+    spinning=false; rot=0; document.getElementById("back").disabled=false;
+    if(stage2){ S.last=pick.id; S.status[pick.id]="prod"; S.times[pick.id]={a:Date.now()}; save(); render(); toast("Short #"+pick.id+" a producción"); }
+    else { S.tcat=pick.id; save(); render(); toast(temaObj(pick.id).name); }
+  }
+  if(reduce){ rot=start+delta; draw(); end(); return; }
+  function step(ts){
+    if(!t0) t0=ts;
+    var k=Math.min((ts-t0)/dur,1), e=1-Math.pow(1-k,4);
+    rot=start+delta*e; draw();
+    if(k<1) requestAnimationFrame(step); else end();
+  }
+  requestAnimationFrame(step);
+}
+
+/* ---------- Piezas ---------- */
+function el(tag,cls,txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
+function btn(txt,cls,fn){ var b=el("button","btn "+(cls||""),txt); b.type="button"; b.onclick=fn; return b; }
+function ask(msg,yes){
+  var o=document.getElementById("ov"); document.getElementById("ovmsg").textContent=msg; o.hidden=false;
+  document.getElementById("ovyes").onclick=function(){ o.hidden=true; yes(); };
+  document.getElementById("ovno").onclick=function(){ o.hidden=true; };
+}
+function stepper(p){
+  var w=el("div","stepper"); w.appendChild(el("span","lab","Imágenes:"));
+  w.appendChild(btn("−","sm",function(){ setImgs(p.n,imgs(p.n)-1); }));
+  var v=el("b",null,String(imgs(p.n))); v.setAttribute("aria-label","Imágenes de este Short"); w.appendChild(v);
+  w.appendChild(btn("+","sm",function(){ setImgs(p.n,imgs(p.n)+1); }));
+  if(S.images[p.n]!=null){ w.appendChild(btn("Auto ("+auto()+")","sm",function(){ delete S.images[p.n]; save(); render(); })); }
+  return w;
+}
+function acts(p){
+  var st=S.status[p.n]||"pend", a=el("div","acts");
+  a.appendChild(btn("Copiar nombre","sm",function(){ copyText(nameOf(p)); }));
+  a.appendChild(btn("Copiar prompt","main sm",function(){ copyText(fillTpl(p)); }));
+  if(st==="pend") a.appendChild(btn("Pasar a producción","main sm",function(){ S.last=p.n; setStatus(p.n,"prod"); }));
+  if(st==="prod"){ a.appendChild(btn("Terminar","ok sm",function(){ setStatus(p.n,"done"); })); a.appendChild(btn("Devolver a la lista","sm",function(){ setStatus(p.n,"pend"); })); }
+  if(st==="done") a.appendChild(btn("Devolver a la lista","sm",function(){ setStatus(p.n,"pend"); }));
+  return a;
+}
+function tagFor(p){
+  var st=S.status[p.n]||"pend", f=FORMATS[p.f]||{name:"",hex:"#666"};
+  var t=el("span","tag","#"+p.n+" · "+f.name+(st==="prod"?" · EN PRODUCCIÓN":st==="done"?" · TERMINADO":""));
+  t.style.background=st==="prod"?"var(--prod)":st==="done"?"var(--ok)":f.hex; return t;
+}
+
+/* ---------- Render ---------- */
+function renderResult(){
+  var box=document.getElementById("result"); box.innerHTML="";
+  var p=S.last!=null?byN(S.last):null;
+  if(!p){ box.appendChild(el("span","sub","Todavía no has girado.")); return; }
+  box.appendChild(tagFor(p)); box.appendChild(el("div","big","Short #"+p.n+" — "+p.t));
+  var wh=whenText(p); if(wh) box.appendChild(el("div","when",wh));
+  box.appendChild(stepper(p)); box.appendChild(acts(p));
+}
+function renderProd(){
+  var ul=document.getElementById("prod"); ul.innerHTML=""; var L=ofStatus("prod");
+  if(!L.length){ var li0=el("li",null,"Ningún Short en producción. Gira la ruleta."); ul.appendChild(li0); return; }
+  L.forEach(function(p){
+    var li=el("li","prod"), top=el("div","top");
+    var d=el("span","dot"); d.style.background="var(--prod)";
+    top.appendChild(d); top.appendChild(el("span","t b","Short #"+p.n+" — "+p.t));
+    li.appendChild(top); var wh=whenText(p); if(wh) li.appendChild(el("div","when",wh));
+    li.appendChild(stepper(p)); li.appendChild(acts(p)); ul.appendChild(li);
+  });
+}
+function renderChips(){
+  var box=document.getElementById("chips"); box.innerHTML="";
+  var all=[["ALL","Todas"]].concat(Object.keys(FORMATS).map(function(k){return [k,FORMATS[k].name];}));
+  all.forEach(function(x){
+    var b=el("button","chip",x[1]); b.type="button"; b.setAttribute("aria-pressed",String(filter===x[0]));
+    b.onclick=function(){ filter=x[0]; renderChips(); renderList(); }; box.appendChild(b);
+  });
+}
+function renderList(){
+  var ul=document.getElementById("list"); ul.innerHTML="";
+  var L=ofStatus("pend").filter(function(x){ return filter==="ALL"||x.f===filter; });
+  if(!L.length) ul.appendChild(el("li",null,"No hay Shorts pendientes en este filtro."));
+  L.forEach(function(p){
+    var li=el("li",editing===p.n?"edit":""), top=el("div","top");
+    var d=el("span","dot"); d.style.background=(FORMATS[p.f]||{hex:"#666"}).hex;
+    top.appendChild(d); top.appendChild(el("span","n",String(p.n)));
+    if(editing===p.n){
+      var inp=el("input"); inp.type="text"; inp.value=p.t; inp.id="et"+p.n; inp.setAttribute("aria-label","Título");
+      var sel=fmtSelect(p.f); sel.id="ef"+p.n;
+      var tsel=temaSelect(tema(p)); tsel.setAttribute("aria-label","Tema");
+      top.appendChild(inp); top.appendChild(sel); top.appendChild(tsel); li.appendChild(top);
+      var a=el("div","acts");
+      a.appendChild(btn("Guardar","ok sm",function(){
+        var v=inp.value.trim(); if(!v) return; p.t=v; p.f=sel.value; p.tm=+tsel.value; own(); editing=null; save(); render();
+      }));
+      a.appendChild(btn("Cancelar","sm",function(){ editing=null; render(); })); li.appendChild(a);
+    } else {
+      var t=el("span","t click",p.t); t.onclick=function(){ S.last=p.n; save(); renderResult(); document.getElementById("h-res").scrollIntoView({behavior:"smooth"}); };
+      top.appendChild(t); li.appendChild(top);
+      var a2=el("div","acts");
+      a2.appendChild(btn("Pasar a producción","main sm",function(){ S.last=p.n; setStatus(p.n,"prod"); }));
+      a2.appendChild(btn("Editar","sm",function(){ editing=p.n; render(); }));
+      a2.appendChild(btn("Borrar","danger sm",function(){
+        ask("¿Borrar la idea #"+p.n+" \""+p.t+"\"? Se elimina de la lista y de la ruleta.",function(){
+          var arr=own(); S.ideas=arr.filter(function(x){ return x.n!==p.n; });
+          delete S.status[p.n]; delete S.images[p.n]; delete S.times[p.n]; if(S.last===p.n) S.last=null; save(); render();
+        });
+      }));
+      li.appendChild(a2);
+    }
+    ul.appendChild(li);
+  });
+}
+function renderDone(){
+  var ul=document.getElementById("done"); ul.innerHTML=""; var L=ofStatus("done");
+  document.getElementById("donesum").textContent=L.length+(L.length===1?" Short terminado":" Shorts terminados");
+  if(!L.length) ul.appendChild(el("li",null,"Todavía no hay Shorts terminados."));
+  L.forEach(function(p){
+    var li=el("li"), top=el("div","top"), d=el("span","dot"); d.style.background="var(--ok)";
+    top.appendChild(d); top.appendChild(el("span","t b","Short #"+p.n+" — "+p.t));
+    li.appendChild(top); var wh=whenText(p); if(wh) li.appendChild(el("div","when",wh));
+    li.appendChild(acts(p)); ul.appendChild(li);
+  });
+}
+function fmtSelect(sel){
+  var s=document.createElement("select");
+  Object.keys(FORMATS).forEach(function(k){ var o=document.createElement("option"); o.value=k; o.textContent=FORMATS[k].name; if(k===sel) o.selected=true; s.appendChild(o); });
+  return s;
+}
+function renderStats(){
+  var a=auto(); document.getElementById("s1").textContent=a;
+  var tot=0, cnt=0; ideas().forEach(function(x){ if((S.status[x.n]||"pend")!=="done"){ tot+=imgs(x.n); cnt++; } });
+  document.getElementById("s3").textContent=tot;
+  var avg=cnt?tot/cnt:a;
+  document.getElementById("s2").textContent=Math.round(avg*S.perday);
+  document.getElementById("s4").textContent=Math.ceil(cnt/S.perday);
+  var row=document.getElementById("pdrow"); row.innerHTML="";
+  row.appendChild(el("span","lab","Shorts por día:"));
+  row.appendChild(btn("−","sm",function(){ S.perday=Math.max(1,S.perday-1); save(); render(); }));
+  var v=el("b",null,String(S.perday)); v.setAttribute("aria-label","Shorts por día"); row.appendChild(v);
+  row.appendChild(btn("+","sm",function(){ S.perday=Math.min(30,S.perday+1); save(); render(); }));
+}
+function renderStage(){
+  var two=S.tcat!=null, items=wheelItems();
+  document.getElementById("stage").textContent=two
+    ? "Paso 2 · Shorts de "+S.tcat+". "+temaObj(S.tcat).name+" ("+items.length+")"
+    : "Paso 1 · Temas ("+items.length+" con Shorts)";
+  var sp=document.getElementById("spin"); sp.textContent=two?"Girar Short":"Girar tema"; sp.disabled=spinning||items.length===0;
+  document.getElementById("back").hidden=!two;
+  var lg=document.getElementById("legend"); lg.innerHTML=""; lg.hidden=two;
+  if(!two){
+    TEMAS.forEach(function(t){
+      var n=pendT(t.id).length, li=el("li",n?"":"empty"), d=el("span","dot"); d.style.background=t.hex;
+      li.appendChild(d); li.appendChild(el("span",null,t.id+". "+t.name));
+      li.appendChild(el("span","cnt",n?n+" pendientes":"sin Shorts")); lg.appendChild(li);
+    });
+  }
+  canvas.setAttribute("aria-label",two?"Ruleta de Shorts del tema":"Ruleta de temas");
+}
+function render(){
+  if(S.tcat!=null && pendT(S.tcat).length===0){ S.tcat=null; save(); }
+  var P=ofStatus("pend").length;
+  renderStage();
+  document.getElementById("btn-done").textContent="Terminados ("+ofStatus("done").length+")";
+  document.getElementById("pend-note").textContent=P+" pendientes en la ruleta · "+ofStatus("prod").length+" en producción · "+ofStatus("done").length+" terminados";
+  draw(); renderResult(); renderProd(); renderList(); renderDone(); renderStats();
+}
+
+/* ---------- Eventos ---------- */
+document.getElementById("spin").onclick=spin;
+var dur=document.getElementById("dur"), clip=document.getElementById("clip");
+dur.value=String(S.dur); clip.value=String(S.clip);
+dur.onchange=function(){ S.dur=+dur.value; save(); render(); };
+clip.onchange=function(){ S.clip=+clip.value; save(); render(); };
+document.getElementById("back").onclick=function(){ if(spinning) return; S.tcat=null; rot=0; save(); render(); };
+var ntm=document.getElementById("newtm"); TEMAS.forEach(function(t){ var o=document.createElement("option"); o.value=t.id; o.textContent=t.id+". "+t.name; ntm.appendChild(o); });
+var nf=document.getElementById("newf");
+Object.keys(FORMATS).forEach(function(k){ var o=document.createElement("option"); o.value=k; o.textContent=FORMATS[k].name; nf.appendChild(o); });
+document.getElementById("addbtn").onclick=function(){
+  var inp=document.getElementById("newt"), v=inp.value.trim(); if(!v) return;
+  var arr=own(), mx=0; arr.forEach(function(x){ if(x.n>mx) mx=x.n; });
+  arr.push({n:mx+1,f:nf.value,t:v,tm:+ntm.value}); inp.value=""; save(); render();
+};
+document.getElementById("rstall").onclick=function(){
+  ask("¿Dejar todos los Shorts como pendientes? Conserva tus ideas y tus cantidades de imágenes.",function(){ S.status={}; S.times={}; S.last=null; S.tcat=null; save(); render(); });
+};
+document.getElementById("rstideas").onclick=function(){
+  ask("¿Volver a la lista base? Se borran las ideas que agregaste o editaste, los estados y las cantidades de imágenes.",function(){ S.ideas=null; S.status={}; S.times={}; S.images={}; S.last=null; S.tcat=null; editing=null; save(); render(); });
+};
+var tpl=document.getElementById("tpl"); tpl.value=S.tpl||DEFTPL;
+tpl.oninput=function(){ S.tpl=tpl.value; save(); };
+document.getElementById("tplrst").onclick=function(){ ask("¿Volver a la plantilla original del prompt?",function(){ S.tpl=null; tpl.value=DEFTPL; save(); }); };
+document.getElementById("fbclose").onclick=function(){ document.getElementById("fb").hidden=true; };
+window.addEventListener("resize",size);
+renderChips(); size(); render();
+window.ShortsPend=function(){ return ofStatus("pend").length; };
+})();
+/* ===== Ruleta de videos largos ===== */
+(function(){
+var CATS = [
+  {id:1,name:"Vida de Jesús",hex:"#2f5d8a"},
+  {id:2,name:"Personajes del Antiguo Testamento",hex:"#8a3b2a"},
+  {id:3,name:"Nuevo Testamento y apóstoles",hex:"#5b7a2f"},
+  {id:4,name:"Historia y arqueología",hex:"#6e5634"},
+  {id:5,name:"Profecías y temas difíciles",hex:"#7a4a8a"},
+  {id:6,name:"Vida práctica y reflexión",hex:"#a8742a"},
+  {id:7,name:"Formatos especiales",hex:"#2f7a74"}
+];
+var TITLES = [
+ "Los años perdidos de Jesús","Las 7 palabras en la cruz","La última semana, día por día","Los milagros en orden cronológico","Las parábolas más incomprendidas","Getsemaní: la noche más larga","Los 6 juicios de Jesús","Los 40 días entre la resurrección y la ascensión","Las mujeres que siguieron a Jesús","Cómo vivía Jesús: comida, ropa y oficio","El bautismo en el Jordán","Las tentaciones en el desierto","El Sermón del Monte explicado","La transfiguración","Jesús contra los fariseos","Jesús expulsa a los mercaderes del templo","La Última Cena, paso a paso","La crucifixión, hora por hora","Las apariciones de Jesús resucitado","Las conversaciones de Jesús: Nicodemo, la samaritana y Zaqueo",
+ "Moisés","David","José, el hijo de Jacob","Elías","Salomón","Sansón","Abraham","Ester","Jonás","Job","Adán y Eva, la historia completa","Caín y Abel","Noé","Jacob, el hombre que luchó con Dios","Josué y la caída de Jericó","Gedeón y sus 300 hombres","Rut","Samuel y Saúl","Daniel, su vida completa en Babilonia","Jeremías, el profeta llorón",
+ "Pablo","Cómo murieron los 12 apóstoles","Pedro","Judas","Juan, el discípulo amado","Los primeros cristianos y Roma","Pentecostés","María, la madre de Jesús","Juan el Bautista","María Magdalena","Esteban, el primer mártir","Los viajes misioneros de Pablo","Tomás el incrédulo","Lázaro","Mateo, el cobrador de impuestos","Bernabé","Las cartas de Pablo explicadas","Las 7 iglesias del Apocalipsis","José de Arimatea y Nicodemo","Los Reyes Magos: quiénes eran",
+ "Pruebas arqueológicas de la Biblia","Los Rollos del Mar Muerto","Cómo se formó la Biblia","Jerusalén en tiempos de Jesús","El Arca de la Alianza","El Diluvio en otras culturas","Herodes, Pilato y Caifás","Roma y la crucifixión","El Templo de Jerusalén","La Sábana Santa de Turín","Dónde está el monte Sinaí","La búsqueda del Arca de Noé","Sodoma y Gomorra según la arqueología","Babilonia y el exilio judío","La Torre de Babel","Los evangelios apócrifos","Las traducciones de la Biblia","Belén, Nazaret y Cafarnaúm","Fariseos, saduceos y esenios","La caída de Jerusalén en el año 70",
+ "Las profecías cumplidas en Jesús","El cielo","El infierno","Los ángeles","El origen de Satanás","El Apocalipsis, explicado simple","Las 10 plagas de Egipto","Los 4 jinetes del Apocalipsis","El Anticristo","La segunda venida","Los demonios en los evangelios","Los nefilim","El juicio final","Las 70 semanas de Daniel","Sellos, trompetas y copas del Apocalipsis","El arrebatamiento: qué dice y qué no","La Nueva Jerusalén","¿Por qué Dios permite el sufrimiento?","El pecado imperdonable","Qué pasa después de la muerte",
+ "La ansiedad","El perdón","El dolor","Cómo oraba Jesús","El dinero","La familia","La fe en tiempos difíciles","El propósito de la vida","El miedo","La soledad","La ira","El matrimonio","El trabajo","La gratitud","El orgullo y la humildad","La envidia","Las promesas de esperanza","Las amistades","Cómo empezar a leer la Biblia","Los Salmos para momentos difíciles",
+ "Antiguo vs Nuevo Testamento","Toda la Biblia en una línea de tiempo","Los 10 momentos más poderosos","Lo que creemos que dice la Biblia y no dice","Los nombres de Dios","Las mujeres más valientes","La Navidad real","La Semana Santa de principio a fin","Sueños y visiones","Los villanos de la Biblia","Los 10 Mandamientos, uno por uno","Las batallas más grandes","Los milagros del Antiguo Testamento","Los animales de la Biblia","Los números de la Biblia: 7, 12 y 40","Los jóvenes que Dios usó","Frases bíblicas que todos usan sin saberlo","Los reyes de Israel, buenos y malos","Las 12 tribus de Israel","Los objetos sagrados de la Biblia"
+];
+var DEFAULTS = TITLES.map(function(t,i){ return {n:i+1,c:Math.floor(i/20)+1,t:t}; });
+var DURACION = "10–15 minutos";
+
+var DEFTPL = [
+ "Video largo #{numero} — {titulo}",
+ "Categoría: {categoria}. Duración objetivo: {duracion} (nunca menos de 8 minutos, para poder poner anuncios a mitad del video).",
+ "Estilo visual: realista (fotorrealista, cinematográfico, luz natural, época y vestimenta coherentes con el contexto histórico), formato horizontal 16:9.",
+ "",
+ "1) Investiga primero el tema: textos bíblicos (con libro, capítulo y versículo), contexto histórico y datos verificados, con fuente. Marca como \"no comprobado\" lo que no puedas confirmar. No inventes.",
+ "2) Con esa información, escribe el guion del video largo: gancho fuerte en los primeros 30 segundos, desarrollo en bloques y cierre con una reflexión propia. Tono respetuoso. Piensa el guion para sacar Shorts: cada bloque debe poder entenderse solo y marca con [SHORT] los bloques que sirvan como Short.",
+ "3) Divide el guion en escenas. Marca solo 2 a 4 escenas clave como [CLIP ANIMADO] (clips de 20 s en Gemini); el resto se hará con imagen fija con zoom y paneo en CapCut.",
+ "4) Último ítem: entrégame, para cada escena, el prompt de imagen 16:9, sin texto legible, numerado por escena.",
+ "",
+ "Antes de pasar de una etapa a otra, muéstrame lo hecho y espera mi aprobación."
+].join("\n");
+
+/* ---------- Estado ---------- */
+var KEY="vl-state-v1", S=load(), editing=null, filter=0, spinning=false, rot=0;
+function load(){
+  var s=null;
+  try{ s=JSON.parse(localStorage.getItem(KEY)); }catch(e){}
+  if(!s||typeof s!=="object") s={};
+  s.status=s.status||{}; s.times=s.times||{};
+  if(s.ideas===undefined) s.ideas=null;
+  if(s.last===undefined) s.last=null;
+  if(s.cat===undefined) s.cat=null;
+  return s;
+}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function ideas(){ return S.ideas||DEFAULTS; }
+function own(){ if(!S.ideas){ S.ideas=DEFAULTS.map(function(x){return {n:x.n,c:x.c,t:x.t};}); } return S.ideas; }
+function byN(n){ var a=ideas(); for(var i=0;i<a.length;i++){ if(a[i].n===n) return a[i]; } return null; }
+function cat(id){ for(var i=0;i<CATS.length;i++){ if(CATS[i].id===id) return CATS[i]; } return {id:0,name:"",hex:"#666"}; }
+function ofStatus(st){ return ideas().filter(function(x){ return (S.status[x.n]||"pend")===st; }); }
+function pendIn(c){ return ofStatus("pend").filter(function(x){ return x.c===c; }); }
+function activeCats(){ return CATS.filter(function(c){ return pendIn(c.id).length>0; }); }
+function setStatus(n,st){
+  if(st==="pend"){ delete S.status[n]; delete S.times[n]; }
+  else { S.status[n]=st; var t=S.times[n]||{}; if(st==="prod"){ t={a:Date.now()}; } else { t.t=Date.now(); } S.times[n]=t; }
+  save(); render();
+}
+function fmt(ts){ try{ return new Date(ts).toLocaleString("es-CL",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}); }catch(e){ return ""; } }
+function whenText(p){ var t=S.times[p.n]; if(!t) return ""; var s=""; if(t.a) s+="Asignado: "+fmt(t.a); if(t.t) s+=(s?" · ":"")+"Terminado: "+fmt(t.t); return s; }
+function nameOf(p){ return "Video largo #"+p.n+" — "+p.t; }
+function fillTpl(p){
+  var m={numero:p.n,titulo:p.t,categoria:cat(p.c).name,duracion:DURACION};
+  var s=S.tpl||DEFTPL; for(var k in m){ s=s.split("{"+k+"}").join(String(m[k])); } return s;
+}
+function toast(msg){
+  var t=document.getElementById("toast"); t.textContent=msg; t.hidden=false;
+  clearTimeout(toast.h); toast.h=setTimeout(function(){ t.hidden=true; },1800);
+}
+function copyText(txt){
+  function fallback(){ var fb=document.getElementById("L-fb"), ta=document.getElementById("L-fbta"); ta.value=txt; fb.hidden=false; ta.focus(); ta.select(); fb.scrollIntoView({behavior:"smooth"}); }
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ toast("Copiado"); },fallback); }
+    else fallback();
+  }catch(e){ fallback(); }
+}
+
+/* ---------- Ruletas ---------- */
+function wheelItems(){
+  if(S.cat==null) return activeCats().map(function(c){ return {id:c.id,label:String(c.id),hex:c.hex}; });
+  var h=cat(S.cat).hex;
+  return pendIn(S.cat).map(function(x){ return {id:x.n,label:String(x.n),hex:h}; });
+}
+var canvas=document.getElementById("L-wheel"), ctx=canvas.getContext("2d");
+function size(){ var dpr=window.devicePixelRatio||1, w=canvas.clientWidth; canvas.width=w*dpr; canvas.height=w*dpr; draw(); }
+function draw(){
+  var P=wheelItems(), N=P.length, W=canvas.width, c=W/2, r=c-6*(W/360);
+  if(!W) return;
+  ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,W,W); ctx.translate(c,c);
+  if(!N){
+    ctx.beginPath(); ctx.arc(0,0,r,0,2*Math.PI); ctx.fillStyle="#8a8478"; ctx.fill();
+    ctx.fillStyle="#fff"; ctx.font="700 "+Math.round(W*0.06)+"px system-ui, sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillText("Sin pendientes",0,0); return;
+  }
+  var SEG=2*Math.PI/N, two=S.cat!=null; ctx.rotate(rot);
+  for(var i=0;i<N;i++){
+    var a0=-Math.PI/2+i*SEG, a1=a0+SEG;
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,r,a0,a1); ctx.closePath();
+    ctx.fillStyle=P[i].hex; ctx.fill();
+    if(two && i%2===1){ ctx.fillStyle="rgba(0,0,0,.22)"; ctx.fill(); }
+    ctx.strokeStyle="rgba(255,255,255,.55)"; ctx.lineWidth=1; ctx.stroke();
+    ctx.save(); ctx.rotate(a0+SEG/2); ctx.translate(r*0.80,0);
+    var fs=Math.round(W*(N>14?0.047:N>8?0.06:0.085));
+    ctx.fillStyle="#fff"; ctx.font="700 "+fs+"px system-ui, sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillText(P[i].label,0,0); ctx.restore();
+  }
+  ctx.beginPath(); ctx.arc(0,0,W*0.06,0,2*Math.PI); ctx.fillStyle="#fff"; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle="rgba(0,0,0,.25)"; ctx.stroke();
+}
+function spin(){
+  if(spinning) return;
+  var P=wheelItems(); if(!P.length) return;
+  var stage2=S.cat!=null;
+  var N=P.length, SEG=2*Math.PI/N, idx=Math.floor(Math.random()*N), pick=P[idx];
+  var TWO=2*Math.PI, target=-(idx+0.5)*SEG;
+  var cur=((rot%TWO)+TWO)%TWO, tgt=((target%TWO)+TWO)%TWO;
+  var delta=(tgt-cur+TWO)%TWO+TWO*(5+Math.floor(Math.random()*3));
+  var start=rot, t0=null, dur=4600;
+  spinning=true; document.getElementById("L-spin").disabled=true; document.getElementById("L-back").disabled=true;
+  var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function end(){
+    spinning=false; rot=0; document.getElementById("L-back").disabled=false;
+    if(stage2){ S.last=pick.id; S.status[pick.id]="prod"; S.times[pick.id]={a:Date.now()}; save(); render(); toast("Tema #"+pick.id+" a producción"); }
+    else { S.cat=pick.id; save(); render(); toast(cat(pick.id).name); }
+  }
+  if(reduce){ rot=start+delta; draw(); setTimeout(end,300); return; }
+  function step(ts){
+    if(!t0) t0=ts;
+    var k=Math.min((ts-t0)/dur,1), e=1-Math.pow(1-k,4);
+    rot=start+delta*e; draw();
+    if(k<1) requestAnimationFrame(step); else setTimeout(end,350);
+  }
+  requestAnimationFrame(step);
+}
+
+/* ---------- Piezas ---------- */
+function el(tag,cls,txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
+function btn(txt,cls,fn){ var b=el("button","btn "+(cls||""),txt); b.type="button"; b.onclick=fn; return b; }
+function ask(msg,yes){
+  var o=document.getElementById("ov"); document.getElementById("ovmsg").textContent=msg; o.hidden=false;
+  document.getElementById("ovyes").onclick=function(){ o.hidden=true; yes(); };
+  document.getElementById("ovno").onclick=function(){ o.hidden=true; };
+}
+function acts(p){
+  var st=S.status[p.n]||"pend", a=el("div","acts");
+  a.appendChild(btn("Copiar nombre","sm",function(){ copyText(nameOf(p)); }));
+  a.appendChild(btn("Copiar prompt","main sm",function(){ copyText(fillTpl(p)); }));
+  if(st==="pend") a.appendChild(btn("Pasar a producción","main sm",function(){ S.last=p.n; setStatus(p.n,"prod"); }));
+  if(st==="prod"){ a.appendChild(btn("Terminar","ok sm",function(){ setStatus(p.n,"done"); })); a.appendChild(btn("Devolver a la lista","sm",function(){ setStatus(p.n,"pend"); })); }
+  if(st==="done") a.appendChild(btn("Devolver a la lista","sm",function(){ setStatus(p.n,"pend"); }));
+  return a;
+}
+function tagFor(p){
+  var st=S.status[p.n]||"pend", c=cat(p.c);
+  var t=el("span","tag","#"+p.n+" · "+c.name+(st==="prod"?" · EN PRODUCCIÓN":st==="done"?" · TERMINADO":""));
+  t.style.background=st==="prod"?"var(--prod)":st==="done"?"var(--ok)":c.hex; return t;
+}
+function catSelect(sel){
+  var s=document.createElement("select");
+  CATS.forEach(function(c){ var o=document.createElement("option"); o.value=c.id; o.textContent=c.id+". "+c.name; if(c.id===sel) o.selected=true; s.appendChild(o); });
+  return s;
+}
+
+/* ---------- Render ---------- */
+function renderWheel(){
+  var two=S.cat!=null, items=wheelItems();
+  document.getElementById("L-stage").textContent=two
+    ? "Paso 2 · Temas de "+S.cat+". "+cat(S.cat).name+" ("+items.length+")"
+    : "Paso 1 · Categorías ("+items.length+" con temas)";
+  var sp=document.getElementById("L-spin");
+  sp.textContent=two?"Girar tema":"Girar categoría";
+  sp.disabled=spinning||items.length===0;
+  document.getElementById("L-back").hidden=!two;
+  var lg=document.getElementById("L-legend"); lg.innerHTML="";
+  lg.hidden=two;
+  if(!two){
+    CATS.forEach(function(c){
+      var n=pendIn(c.id).length, li=el("li",n?"":"empty"), d=el("span","dot"); d.style.background=c.hex;
+      li.appendChild(d); li.appendChild(el("span",null,c.id+". "+c.name));
+      li.appendChild(el("span","cnt",n?n+" pendientes":"sin temas")); lg.appendChild(li);
+    });
+  }
+  canvas.setAttribute("aria-label",two?"Ruleta de temas":"Ruleta de categorías");
+  draw();
+}
+function renderResult(){
+  var box=document.getElementById("L-result"); box.innerHTML="";
+  var p=S.last!=null?byN(S.last):null;
+  if(!p){ box.appendChild(el("span","sub","Todavía no has girado.")); return; }
+  box.appendChild(tagFor(p)); box.appendChild(el("div","big","Video #"+p.n+" — "+p.t));
+  box.appendChild(el("div","when","Duración objetivo: "+DURACION));
+  var wh=whenText(p); if(wh) box.appendChild(el("div","when",wh));
+  box.appendChild(acts(p));
+}
+function renderProd(){
+  var ul=document.getElementById("L-prod"); ul.innerHTML=""; var L=ofStatus("prod");
+  if(!L.length){ ul.appendChild(el("li",null,"Ningún video en producción. Gira la ruleta.")); return; }
+  L.forEach(function(p){
+    var li=el("li","prod"), top=el("div","top"), d=el("span","dot"); d.style.background=cat(p.c).hex;
+    top.appendChild(d); top.appendChild(el("span","t b","Video #"+p.n+" — "+p.t));
+    li.appendChild(top); li.appendChild(el("div","when",cat(p.c).name));
+    var wh=whenText(p); if(wh) li.appendChild(el("div","when",wh));
+    li.appendChild(acts(p)); ul.appendChild(li);
+  });
+}
+function renderChips(){
+  var box=document.getElementById("L-chips"); box.innerHTML="";
+  [{id:0,name:"Todas"}].concat(CATS).forEach(function(c){
+    var b=el("button","chip",c.id?c.id+". "+c.name:c.name); b.type="button"; b.setAttribute("aria-pressed",String(filter===c.id));
+    b.onclick=function(){ filter=c.id; renderChips(); renderList(); }; box.appendChild(b);
+  });
+}
+function renderList(){
+  var ul=document.getElementById("L-list"); ul.innerHTML="";
+  var L=ofStatus("pend").filter(function(x){ return !filter||x.c===filter; });
+  if(!L.length) ul.appendChild(el("li",null,"No hay temas pendientes en este filtro."));
+  L.forEach(function(p){
+    var li=el("li",editing===p.n?"edit":""), top=el("div","top"), d=el("span","dot"); d.style.background=cat(p.c).hex;
+    top.appendChild(d); top.appendChild(el("span","n","#"+p.n));
+    if(editing===p.n){
+      var inp=el("input"); inp.type="text"; inp.value=p.t; inp.setAttribute("aria-label","Título");
+      var sel=catSelect(p.c); sel.setAttribute("aria-label","Categoría");
+      top.appendChild(inp); top.appendChild(sel); li.appendChild(top);
+      var a=el("div","acts");
+      a.appendChild(btn("Guardar","ok sm",function(){
+        var v=inp.value.trim(); if(!v) return; var arr=own(), it=null;
+        arr.forEach(function(x){ if(x.n===p.n) it=x; }); if(it){ it.t=v; it.c=+sel.value; }
+        editing=null; save(); render();
+      }));
+      a.appendChild(btn("Cancelar","sm",function(){ editing=null; render(); })); li.appendChild(a);
+    } else {
+      var t=el("span","t click",p.t); t.onclick=function(){ S.last=p.n; save(); renderResult(); document.getElementById("L-h-res").scrollIntoView({behavior:"smooth"}); };
+      top.appendChild(t); li.appendChild(top);
+      var a2=el("div","acts");
+      a2.appendChild(btn("Pasar a producción","main sm",function(){ S.last=p.n; setStatus(p.n,"prod"); }));
+      a2.appendChild(btn("Editar","sm",function(){ editing=p.n; render(); }));
+      a2.appendChild(btn("Borrar","danger sm",function(){
+        ask("¿Borrar el tema #"+p.n+" \""+p.t+"\"? Se elimina de la lista y de la ruleta.",function(){
+          S.ideas=own().filter(function(x){ return x.n!==p.n; });
+          delete S.status[p.n]; delete S.times[p.n]; if(S.last===p.n) S.last=null; save(); render();
+        });
+      }));
+      li.appendChild(a2);
+    }
+    ul.appendChild(li);
+  });
+}
+function renderDone(){
+  var ul=document.getElementById("L-done"); ul.innerHTML=""; var L=ofStatus("done");
+  document.getElementById("L-donesum").textContent=L.length+(L.length===1?" video terminado":" videos terminados");
+  if(!L.length) ul.appendChild(el("li",null,"Todavía no hay videos terminados."));
+  L.forEach(function(p){
+    var li=el("li"), top=el("div","top"), d=el("span","dot"); d.style.background="var(--ok)";
+    top.appendChild(d); top.appendChild(el("span","t b","Video #"+p.n+" — "+p.t));
+    li.appendChild(top); var wh=whenText(p); if(wh) li.appendChild(el("div","when",wh));
+    li.appendChild(acts(p)); ul.appendChild(li);
+  });
+}
+function render(){
+  if(S.cat!=null && pendIn(S.cat).length===0){ S.cat=null; save(); }
+  document.getElementById("L-pend-note").textContent=ofStatus("pend").length+" pendientes · "+ofStatus("prod").length+" en producción · "+ofStatus("done").length+" terminados";
+  renderWheel(); renderResult(); renderProd(); renderList(); renderDone();
+  document.getElementById("L-btn-done").textContent="Terminados ("+ofStatus("done").length+")";
+}
+
+/* ---------- Eventos ---------- */
+document.getElementById("L-spin").onclick=spin;
+document.getElementById("L-back").onclick=function(){ if(spinning) return; S.cat=null; rot=0; save(); render(); };
+document.getElementById("L-rstall").onclick=function(){
+  ask("¿Dejar todos los temas como pendientes? Conserva tus ediciones.",function(){ S.status={}; S.times={}; S.last=null; S.cat=null; save(); render(); });
+};
+document.getElementById("L-rstideas").onclick=function(){
+  ask("¿Volver a los 140 temas originales? Se borran tus ediciones y todos los estados.",function(){ S.ideas=null; S.status={}; S.times={}; S.last=null; S.cat=null; editing=null; save(); render(); });
+};
+var tpl=document.getElementById("L-tpl"); tpl.value=S.tpl||DEFTPL;
+tpl.oninput=function(){ S.tpl=tpl.value; save(); };
+document.getElementById("L-tplrst").onclick=function(){ ask("¿Volver a la plantilla original del prompt?",function(){ S.tpl=null; tpl.value=DEFTPL; save(); }); };
+document.getElementById("L-fbclose").onclick=function(){ document.getElementById("L-fb").hidden=true; };
+window.addEventListener("resize",size);
+renderChips(); size(); render();
+window.LongPend=function(){ return ofStatus("pend").length; };
+})();
+
+/* ===== Respaldo de datos ===== */
+(function(){
+  var KEYS={shorts:"sb-state-v2",largos:"vl-state-v1"};
+  function raw(k){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):null; }catch(e){ return null; } }
+  window.fillBackup=function(){ document.getElementById("bk-out").value=JSON.stringify({app:"ruletas-biblicas",formato:1,fecha:new Date().toISOString(),shorts:raw(KEYS.shorts),largos:raw(KEYS.largos)}); };
+  document.getElementById("bk-copy").onclick=function(){
+    var ta=document.getElementById("bk-out"), t=document.getElementById("toast");
+    function ok(m){ t.textContent=m; t.hidden=false; setTimeout(function(){ t.hidden=true; },1800); }
+    try{ navigator.clipboard.writeText(ta.value).then(function(){ ok("Datos copiados"); },function(){ ta.focus(); ta.select(); ok("Selecciona y copia a mano"); }); }
+    catch(e){ ta.focus(); ta.select(); ok("Selecciona y copia a mano"); }
+  };
+  document.getElementById("bk-imp").onclick=function(){
+    var err=document.getElementById("bk-err"), d=null; err.hidden=true;
+    try{ d=JSON.parse(document.getElementById("bk-in").value.trim()); }catch(e){}
+    if(!d||d.app!=="ruletas-biblicas"||!("shorts" in d)){ err.textContent="Ese texto no es un respaldo de Ruletas bíblicas. Cópialo de nuevo con «Copiar datos»."; err.hidden=false; return; }
+    var o=document.getElementById("ov"); document.getElementById("ovmsg").textContent="¿Reemplazar todo el progreso de este dispositivo con el respaldo pegado?"; o.hidden=false;
+    document.getElementById("ovno").onclick=function(){ o.hidden=true; };
+    document.getElementById("ovyes").onclick=function(){
+      o.hidden=true;
+      try{
+        if(d.shorts) localStorage.setItem(KEYS.shorts,JSON.stringify(d.shorts)); else localStorage.removeItem(KEYS.shorts);
+        if(d.largos) localStorage.setItem(KEYS.largos,JSON.stringify(d.largos)); else localStorage.removeItem(KEYS.largos);
+      }catch(e){ err.textContent="No se pudo guardar en este navegador."; err.hidden=false; return; }
+      location.reload();
+    };
+  };
+})();
+
+(function(){
+  var V={home:"v-home",shorts:"v-shorts",long:"v-long","shorts-done":"v-shorts-done","long-done":"v-long-done",backup:"v-backup"};
+  function counts(){
+    try{ document.getElementById("cnt-shorts").textContent=window.ShortsPend()+" pendientes en la ruleta"; }catch(e){}
+    try{ document.getElementById("cnt-long").textContent=window.LongPend()+" temas pendientes"; }catch(e){}
+  }
+  function go(v){
+    for(var k in V){ document.getElementById(V[k]).hidden=(k!==v); }
+    window.scrollTo(0,0);
+    if(v==="backup") window.fillBackup();
+    if(v==="home") counts(); else if(v==="shorts"||v==="long") window.dispatchEvent(new Event("resize"));
+  }
+  document.addEventListener("click",function(e){
+    var b=e.target.closest?e.target.closest("[data-go]"):null; if(b) go(b.getAttribute("data-go"));
+  });
+  go("home");
+})();
+
+/* ===== Identidad: nombre y versión de una sola fuente ===== */
+(function(){
+  var v=window.APP_VERSION||"";
+  document.getElementById("sp-name").textContent=document.title;
+  document.getElementById("sp-ver").textContent="Versión "+v;
+  document.getElementById("ver").textContent=document.title+" · v"+v;
+  setTimeout(function(){ var s=document.getElementById("splash"); s.classList.add("out"); setTimeout(function(){ s.hidden=true; },400); },1200);
+  if("serviceWorker" in navigator){ window.addEventListener("load",function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
+})();
+</script>
+</body>
+</html>
