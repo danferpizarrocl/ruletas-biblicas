@@ -61,7 +61,7 @@ button{font:inherit;cursor:pointer}
 .stepper .lab{color:var(--muted);font-size:14px}
 .calc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .calc label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
-select,input[type=text]{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-width:0}
+select,input[type=text],input[type=number]{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-width:0}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .stat{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
 .stat b{display:block;font-family:var(--display);font-size:24px;font-variant-numeric:tabular-nums}
@@ -121,8 +121,10 @@ details summary{cursor:pointer;font-weight:600}
 .win-btns{display:flex;flex-direction:column;gap:8px;width:100%}
 .win-btns .btn{padding:12px;font-weight:600}
 .home-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}
-header{padding-right:48px}
+header{padding-right:100px}
 #v-shorts-prod,#v-long-prod{padding-bottom:80px}
+#gearbtn{position:fixed;top:12px;right:60px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;z-index:12;cursor:pointer;padding:0}
+#gearbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #themebtn{position:fixed;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;z-index:12;cursor:pointer;padding:0}
 #themebtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #expfab{position:fixed;right:16px;bottom:20px;z-index:12;border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:700;font-size:15px;padding:12px 18px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
@@ -190,16 +192,7 @@ header{padding-right:48px}
 
   <section class="card" aria-labelledby="h-img">
     <h2 id="h-img"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/></svg>Imágenes por Short</h2>
-    <p class="note">Valor automático: una imagen por clip animado. Puedes cambiarlo a mano en cada Short.</p>
-    <div class="calc">
-      <label>Duración del Short
-        <select id="dur"><option value="60">60 s</option><option value="75">75 s</option><option value="90">90 s</option></select>
-      </label>
-      <label>Largo de cada clip
-        <select id="clip"><option value="8">8 s</option><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option></select>
-      </label>
-    </div>
-    <div class="stepper" id="pdrow"></div>
+    <p class="note">Valor automático: una imagen por clip animado. Puedes cambiarlo a mano en cada Short. La duración, el largo del clip y los Shorts por día se ajustan en ⚙ Configuración.</p>
     <div class="stats">
       <div class="stat"><b id="s1">9</b><span>imágenes automáticas por Short</span></div>
       <div class="stat"><b id="s2">36</b><span>imágenes por día (promedio real)</span></div>
@@ -224,12 +217,6 @@ header{padding-right:48px}
 
 
 
-  <section class="card" aria-labelledby="h-tpl">
-    <h2 id="h-tpl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Prompt general</h2>
-    <p class="note">Se rellena solo con cada Short al apretar "Copiar prompt". Campos disponibles: {numero} {titulo} {formato} {imagenes} {duracion} {clip}.</p>
-    <textarea id="tpl" aria-label="Plantilla del prompt general"></textarea>
-    <div class="row"><button class="btn danger" id="tplrst" type="button">Restaurar plantilla original</button></div>
-  </section>
 
   <section class="card" aria-labelledby="h-rst">
     <h2 id="h-rst"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M20 20v-6h-6"/><path d="M20 10A8 8 0 0 0 6 6L4 10M4 14a8 8 0 0 0 14 4l2-4"/></svg>Resetear</h2>
@@ -278,12 +265,6 @@ header{padding-right:48px}
 
 
 
-  <section class="card" aria-labelledby="L-h-tpl">
-    <h2 id="L-h-tpl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Prompt general</h2>
-    <p class="note">Se rellena solo con cada video al apretar "Copiar prompt". Campos disponibles: {numero} {titulo} {categoria} {duracion}.</p>
-    <textarea id="L-tpl" aria-label="Plantilla del prompt general"></textarea>
-    <div class="row"><button class="btn danger" id="L-tplrst" type="button">Restaurar plantilla original</button></div>
-  </section>
 
   <section class="card" aria-labelledby="L-h-rst">
     <h2 id="L-h-rst"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M20 20v-6h-6"/><path d="M20 10A8 8 0 0 0 6 6L4 10M4 14a8 8 0 0 0 14 4l2-4"/></svg>Resetear</h2>
@@ -333,6 +314,55 @@ header{padding-right:48px}
   </section>
 </main>
 
+<main id="v-config" hidden>
+  <div class="backrow"><button class="btn" type="button" data-go="back">← Volver</button></div>
+  <header><h1>Configuración</h1></header>
+  <section class="card" aria-labelledby="h-cfg-s">
+    <h2 id="h-cfg-s"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>Shorts</h2>
+    <div class="calc">
+      <label>Duración del Short (s)<input type="number" id="dur" min="15" max="180" step="5" inputmode="numeric"></label>
+      <label>Segundos por clip<input type="number" id="clip" min="3" max="30" step="1" inputmode="numeric"></label>
+      <label>Imágenes por Short<select id="imgfix"><option value="">Automático</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option><option value="32">32</option><option value="33">33</option><option value="34">34</option><option value="35">35</option><option value="36">36</option><option value="37">37</option><option value="38">38</option><option value="39">39</option><option value="40">40</option></select></label>
+    </div>
+    <p class="note" id="cfg-auto"></p>
+    <div class="stepper" id="pdrow"></div>
+  </section>
+  <section class="card" aria-labelledby="h-cfg-l">
+    <h2 id="h-cfg-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>Videos largos</h2>
+    <div class="calc">
+      <label>Duración mínima (min)<input type="number" id="L-dmin" min="8" max="120" step="1" inputmode="numeric"></label>
+      <label>Duración máxima (min)<input type="number" id="L-dmax" min="8" max="120" step="1" inputmode="numeric"></label>
+      <label>Clips animados, mínimo<input type="number" id="L-cmin" min="0" max="30" step="1" inputmode="numeric"></label>
+      <label>Clips animados, máximo<input type="number" id="L-cmax" min="0" max="30" step="1" inputmode="numeric"></label>
+      <label>Segundos por clip animado<input type="number" id="L-csec" min="5" max="60" step="1" inputmode="numeric"></label>
+    </div>
+    <div class="stepper" id="L-pwrow"></div>
+  </section>
+  <section class="card" aria-labelledby="h-cfg-g">
+    <h2 id="h-cfg-g"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>General</h2>
+    <div class="calc">
+      <label>Cambios antes de exportar obligatorio<input type="number" id="cfg-exp" min="1" max="50" step="1" inputmode="numeric"></label>
+    </div>
+  </section>
+  <section class="card" aria-labelledby="h-tpl">
+    <h2 id="h-tpl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Prompt general de Shorts</h2>
+    <p class="note">Se rellena solo con cada Short al apretar "Copiar prompt". Campos disponibles: {numero} {titulo} {formato} {imagenes} {duracion} {clip}.</p>
+    <textarea id="tpl" aria-label="Plantilla del prompt general"></textarea>
+    <div class="row"><button class="btn danger" id="tplrst" type="button">Restaurar plantilla original</button></div>
+  </section>
+  <section class="card" aria-labelledby="L-h-tpl">
+    <h2 id="L-h-tpl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Prompt general de videos largos</h2>
+    <p class="note">Se rellena solo con cada video al apretar "Copiar prompt". Campos disponibles: {numero} {titulo} {categoria} {duracion} {clips} {clipseg}.</p>
+    <textarea id="L-tpl" aria-label="Plantilla del prompt general"></textarea>
+    <div class="row"><button class="btn danger" id="L-tplrst" type="button">Restaurar plantilla original</button></div>
+  </section>
+  <section class="card" aria-labelledby="h-cfg-r">
+    <h2 id="h-cfg-r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6"/><path d="M20 12A8 8 0 0 0 6 6L4 10"/></svg>Restablecer</h2>
+    <div class="row"><button class="btn danger" type="button" id="cfg-reset">Restablecer valores</button></div>
+    <p class="note">Vuelve a los valores originales: Shorts de 90 s, clips de 10 s, imágenes automáticas, 4 Shorts por día, videos de 10–15 minutos, 2 a 4 clips animados de 20 s, 1 video por semana y exportar cada 5 cambios. Las plantillas tienen su propio botón.</p>
+  </section>
+</main>
+
 <main id="v-backup" hidden>
   <div class="backrow"><button class="btn" type="button" data-go="home">← Inicio</button></div>
   <header><h1>Respaldo de datos</h1></header>
@@ -374,6 +404,7 @@ header{padding-right:48px}
     <div class="win-btns"><button class="btn main" type="button" id="win-again">Girar nuevamente</button><button class="btn" type="button" id="win-home" data-go="home">Volver al inicio</button></div>
   </div>
 </div>
+<button id="gearbtn" type="button" aria-label="Configuración" data-go="config"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 <button id="themebtn" type="button" aria-label="Cambiar a modo oscuro"></button>
 <button id="expfab" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg><span id="expfab-t">Exportar</span></button>
 <div id="expblock" hidden role="dialog" aria-modal="true" aria-labelledby="expblock-t">
@@ -405,7 +436,7 @@ window.showWin=function(o){
   w.hidden=false; a.focus();
 };
 /* ===== Cambios sin respaldar: suma 1 por cada cambio de estado o de lista ===== */
-window.EXP_LIMIT=5;
+window.EXP_LIMIT=5; try{ var _l=+localStorage.getItem("rv-exp-limit"); if(_l>=1&&_l<=50) window.EXP_LIMIT=_l; }catch(e){}
 window.bump=function(){ var n=0; try{ n=+(localStorage.getItem("rv-unsaved")||0); localStorage.setItem("rv-unsaved",String(n+1)); }catch(e){} if(window.updExport) window.updExport(); };
 /* ===== Series: texto común del prompt ===== */
 window.serBlock=function(name,i,caps){
@@ -682,7 +713,7 @@ function serItem(key){ var m=/^S(\d+)-(\d+)$/.exec(String(key)); if(!m) return n
 function serItems(st){ var o=[]; SER.forEach(function(sv){ sv.caps.forEach(function(c,i){ var k=serKey(sv.id,i); if(S.status[k]===st) o.push(serItem(k)); }); }); return o; }
 function lbl(p){ return p.ser?"★ "+p.sname+" ("+(p.i+1)+"/"+p.tot+") — "+p.t:"Short #"+p.n+" — "+p.t; }
 function ofStatus(st){ return ideas().filter(function(x){ return (S.status[x.n]||"pend")===st; }); }
-function auto(){ return Math.max(1,Math.ceil(S.dur/S.clip)); }
+function auto(){ return S.imgfix?S.imgfix:Math.max(1,Math.ceil(S.dur/S.clip)); }
 function imgs(n){ return S.images[n]!=null?S.images[n]:auto(); }
 function setImgs(n,v){ S.images[n]=Math.max(1,Math.min(99,v)); save(); render(); }
 function setStatus(n,st){
@@ -908,6 +939,7 @@ function fmtSelect(sel){
 }
 function renderStats(){
   var a=auto(); document.getElementById("s1").textContent=a;
+  document.getElementById("cfg-auto").textContent=S.imgfix?"Fijado: "+S.imgfix+" imágenes por Short.":"Automático: "+Math.max(1,Math.ceil(S.dur/S.clip))+" imágenes por Short ("+S.dur+" s ÷ "+S.clip+" s por clip).";
   var tot=0, cnt=0; ideas().forEach(function(x){ if((S.status[x.n]||"pend")!=="done"){ tot+=imgs(x.n); cnt++; } });
   document.getElementById("s3").textContent=tot;
   var avg=cnt?tot/cnt:a;
@@ -957,9 +989,14 @@ function render(){
 /* ---------- Eventos ---------- */
 document.getElementById("spin").onclick=spin;
 var dur=document.getElementById("dur"), clip=document.getElementById("clip");
-dur.value=String(S.dur); clip.value=String(S.clip);
-dur.onchange=function(){ S.dur=+dur.value; save(); render(); };
-clip.onchange=function(){ S.clip=+clip.value; save(); render(); };
+function clampN(v,a,b,d){ v=Math.round(+v); if(!isFinite(v)||!v&&v!==0) return d; return Math.max(a,Math.min(b,v)); }
+var imgfix=document.getElementById("imgfix");
+function cfgFill(){ dur.value=String(S.dur); clip.value=String(S.clip); imgfix.value=S.imgfix?String(S.imgfix):""; }
+cfgFill();
+dur.onchange=function(){ S.dur=clampN(dur.value,15,180,90); dur.value=S.dur; save(); render(); };
+clip.onchange=function(){ S.clip=clampN(clip.value,3,30,10); clip.value=S.clip; save(); render(); };
+imgfix.onchange=function(){ S.imgfix=imgfix.value?+imgfix.value:null; save(); render(); };
+window.addEventListener("cfg-reset",function(){ S.dur=90; S.clip=10; S.perday=4; S.imgfix=null; cfgFill(); save(); render(); });
 document.getElementById("back").onclick=function(){ if(spinning) return; S.tcat=null; rot=0; save(); render(); };
 var ntm=document.getElementById("newtm"); TEMAS.forEach(function(t){ var o=document.createElement("option"); o.value=t.id; o.textContent=t.id+". "+t.name; ntm.appendChild(o); });
 var nf=document.getElementById("newf");
@@ -1012,7 +1049,7 @@ var LNEW = [[1, "La infancia de Jesús según los evangelios"], [1, "Los viajes 
 var DEFAULTS = TITLES.map(function(t,i){ return {n:i+1,c:Math.floor(i/20)+1,t:t}; }).concat(LNEW.map(function(x,i){ return {n:141+i,c:x[0],t:x[1]}; }));
 /* Series de videos largos: [nombre, capítulos en orden]. */
 var SERIES = [["El Evangelio de Marcos", ["Marcos 1–2: el comienzo y las primeras sanaciones", "Marcos 3–4: los doce y las parábolas", "Marcos 5–6: poder sobre el mar, los demonios y la muerte", "Marcos 7–8: lo que contamina y quién es Jesús", "Marcos 9–10: la transfiguración y el camino a Jerusalén", "Marcos 11–12: la entrada y las preguntas en el templo", "Marcos 13–14: el discurso del fin y la última cena", "Marcos 15–16: la cruz y la tumba vacía"]], ["El Evangelio de Juan", ["Juan 1–3: el Verbo, Caná y Nicodemo", "Juan 4–6: la samaritana, Betesda y el pan de vida", "Juan 7–9: la fiesta, la adúltera y el ciego", "Juan 10–12: el buen pastor, Lázaro y la unción", "Juan 13–15: los pies lavados y la vid verdadera", "Juan 16–18: el Consolador, la oración y el arresto", "Juan 19–21: la cruz, la resurrección y el desayuno en la orilla"]], ["Hechos de los Apóstoles", ["Hechos 1–5: Pentecostés y la primera iglesia", "Hechos 6–9: Esteban, Felipe y Saulo", "Hechos 10–15: Pedro, Cornelio y el concilio de Jerusalén", "Hechos 16–20: Pablo por Grecia y Asia", "Hechos 21–28: el arresto de Pablo y el viaje a Roma"]], ["Los profetas menores", ["Oseas, Joel y Amós", "Abdías, Jonás y Miqueas", "Nahúm, Habacuc y Sofonías", "Hageo, Zacarías y Malaquías"]], ["Las parábolas del Reino", ["El sembrador y la cizaña", "La mostaza, la levadura y el tesoro escondido", "La perla, la red y el dueño de casa", "Qué enseñan juntas las parábolas del Reino"]], ["Las fiestas judías y Jesús", ["La Pascua y el Cordero", "Pentecostés: de la cosecha al Espíritu", "Tabernáculos: el agua y la luz", "La Dedicación: Jesús en el pórtico de Salomón"]], ["Los jueces olvidados de Israel", ["Otoniel y Aod", "Débora y Barac", "Jefté y su promesa", "Tola, Jair, Ibzán, Elón y Abdón: los jueces casi desconocidos"]], ["Los Salmos por temas", ["Salmos de alabanza", "Salmos de lamento", "Salmos de confianza", "Salmos de arrepentimiento", "Salmos mesiánicos"]], ["Proverbios: sabiduría para la vida", ["La sabiduría y el temor de Dios", "Las palabras y la lengua", "El trabajo, el dinero y la pereza", "La familia y la mujer virtuosa"]], ["Eclesiastés: el sentido de la vida", ["«Todo es vanidad»", "«Hay un tiempo para todo»", "La conclusión: teme a Dios"]], ["Las cartas de Pedro, Santiago y Juan", ["Santiago: una fe que se nota", "1 Pedro: esperanza en medio de la prueba", "2 Pedro y Judas: cuidado con los falsos maestros", "1, 2 y 3 Juan: Dios es amor"]], ["De Abraham a Jesús: la historia de Israel", ["Los patriarcas", "Egipto y el éxodo", "La conquista y los jueces", "El reino unido y el reino dividido", "El exilio y el regreso", "400 años de silencio y la llegada de Jesús"]], ["La iglesia después de los apóstoles", ["Los padres apostólicos", "Las persecuciones de Nerón y Domiciano", "Los mártires del siglo II", "Cómo se reunían los primeros cristianos", "Constantino y el fin de la persecución"]], ["Los 4 evangelios comparados", ["Mateo: Jesús, el rey prometido", "Marcos: Jesús, el siervo en acción", "Lucas: Jesús busca a los perdidos", "Juan: Jesús, el Hijo de Dios"]], ["Los milagros de Jesús por tipo", ["Las sanaciones", "Los milagros sobre la naturaleza", "Las resurrecciones", "Las liberaciones de demonios"]], ["La oración en la Biblia", ["La oración en el Antiguo Testamento", "Cómo enseñó Jesús a orar", "La oración en la iglesia primitiva", "Oraciones que Dios respondió"]], ["Jesús y la ley de Moisés", ["Jesús y el sábado", "«No vine a abolir, sino a cumplir»", "Puro e impuro: lo que de verdad contamina"]], ["Los pactos de Dios", ["El pacto con Noé", "El pacto con Abraham", "El pacto en el Sinaí", "El pacto con David", "El nuevo pacto"]], ["El Espíritu Santo en la Biblia", ["El Espíritu en el Antiguo Testamento", "El Espíritu en la vida de Jesús", "El Espíritu en la iglesia"]], ["La carta a los Romanos", ["Romanos 1–4: todos necesitamos gracia", "Romanos 5–8: libres en Cristo", "Romanos 9–11: el lugar de Israel", "Romanos 12–16: una vida transformada"]]];
-var DURACION = "10–15 minutos";
+function durTxt(){ return S.dmin+"–"+S.dmax+" minutos"; }
 
 var DEFTPL = [
  "Video largo #{numero} — {titulo}",
@@ -1021,7 +1058,7 @@ var DEFTPL = [
  "",
  "1) Investiga primero el tema: textos bíblicos (con libro, capítulo y versículo), contexto histórico y datos verificados, con fuente. Marca como \"no comprobado\" lo que no puedas confirmar. No inventes.",
  "2) Con esa información, escribe el guion del video largo: gancho fuerte en los primeros 30 segundos, desarrollo en bloques y cierre con una reflexión propia. Tono respetuoso. Piensa el guion para sacar Shorts: cada bloque debe poder entenderse solo y marca con [SHORT] los bloques que sirvan como Short.",
- "3) Divide el guion en escenas. Marca solo 2 a 4 escenas clave como [CLIP ANIMADO] (clips de 20 s en Gemini); el resto se hará con imagen fija con zoom y paneo en CapCut.",
+ "3) Divide el guion en escenas. Marca solo {clips} escenas clave como [CLIP ANIMADO] (clips de {clipseg} s en Gemini); el resto se hará con imagen fija con zoom y paneo en CapCut.",
  "4) Último ítem: entrégame, para cada escena, el prompt de imagen 16:9, sin texto legible, numerado por escena.",
  "",
  "Antes de pasar de una etapa a otra, muéstrame lo hecho y espera mi aprobación."
@@ -1037,6 +1074,7 @@ function load(){
   if(s.ideas===undefined) s.ideas=null;
   if(s.last===undefined) s.last=null;
   if(s.cat===undefined) s.cat=null;
+  if(s.dmin==null) s.dmin=10; if(s.dmax==null) s.dmax=15; if(s.cmin==null) s.cmin=2; if(s.cmax==null) s.cmax=4; if(s.csec==null) s.csec=20; if(s.perweek==null) s.perweek=1;
   /* Una sola vez: quien ya editó su lista recibe los 110 temas nuevos al final, sin repetir ni mover nada. */
   if(!s.l250){
     if(s.ideas){
@@ -1077,7 +1115,7 @@ function fmt(ts){ try{ return new Date(ts).toLocaleString("es-CL",{day:"2-digit"
 function whenText(p){ var t=S.times[p.n]; if(!t) return ""; var s=""; if(t.a) s+="Asignado: "+fmt(t.a); if(t.t) s+=(s?" · ":"")+"Terminado: "+fmt(t.t); return s; }
 function nameOf(p){ return p.ser?"Video largo #S"+p.ser+"."+(p.i+1)+" — "+p.sname+" ("+(p.i+1)+"/"+p.tot+"): "+p.t:"Video largo #"+p.n+" — "+p.t; }
 function fillTpl(p){
-  var m={numero:p.ser?"S"+p.ser+"."+(p.i+1):p.n,titulo:p.t,categoria:p.ser?"Serie «"+p.sname+"»":cat(p.c).name,duracion:DURACION};
+  var m={numero:p.ser?"S"+p.ser+"."+(p.i+1):p.n,titulo:p.t,categoria:p.ser?"Serie «"+p.sname+"»":cat(p.c).name,duracion:durTxt(),clips:S.cmin+" a "+S.cmax,clipseg:S.csec};
   var s=S.tpl||DEFTPL; for(var k in m){ s=s.split("{"+k+"}").join(String(m[k])); }
   if(p.ser){ var sv=serObj(p.ser); s+=window.serBlock(sv.name,p.i,sv.caps); }
   if(!p.ser && p.c===6) s+=window.SENS;
@@ -1222,7 +1260,7 @@ function renderResult(){
   var p=S.last!=null?byN(S.last):null;
   if(!p){ box.appendChild(el("span","sub","Todavía no has girado.")); return; }
   box.appendChild(tagFor(p)); box.appendChild(el("div","big",lbl(p)));
-  box.appendChild(el("div","when","Duración objetivo: "+DURACION));
+  box.appendChild(el("div","when","Duración objetivo: "+durTxt()));
   var wh=whenText(p); if(wh) box.appendChild(el("div","when",wh));
   box.appendChild(acts(p));
 }
@@ -1302,7 +1340,8 @@ function renderDone(){
 function render(){
   if(S.cat==="S"?!serAvail().length:(S.cat!=null && pendIn(S.cat).length===0)){ S.cat=null; save(); }
   var NP=ofStatus("prod").length+serItems("prod").length, ND=ofStatus("done").length+serItems("done").length;
-  document.getElementById("L-pend-note").textContent=ofStatus("pend").length+" pendientes · "+serAvail().length+" series disponibles · "+NP+" en producción · "+ND+" terminados";
+  document.getElementById("L-pend-note").textContent=ofStatus("pend").length+" pendientes · "+serAvail().length+" series disponibles · "+NP+" en producción · "+ND+" terminados · unas "+Math.ceil(ofStatus("pend").length/S.perweek)+" semanas de videos";
+  renderPW();
   renderWheel(); renderResult(); renderProd(); renderList(); renderDone();
   setBtn("L-btn-prod","En producción",NP); setBtn("L-btn-done","Terminados",ND);
 }
@@ -1319,6 +1358,21 @@ document.getElementById("L-rstideas").onclick=function(){
 var tpl=document.getElementById("L-tpl"); tpl.value=S.tpl||DEFTPL;
 tpl.oninput=function(){ S.tpl=tpl.value; save(); };
 document.getElementById("L-tplrst").onclick=function(){ ask("¿Volver a la plantilla original del prompt?",function(){ S.tpl=null; tpl.value=DEFTPL; save(); }); };
+/* ---------- Configuración ---------- */
+function clampN(v,a,b,d){ v=Math.round(+v); if(!isFinite(v)) return d; return Math.max(a,Math.min(b,v)); }
+var CF={"L-dmin":["dmin",8,120,10],"L-dmax":["dmax",8,120,15],"L-cmin":["cmin",0,30,2],"L-cmax":["cmax",0,30,4],"L-csec":["csec",5,60,20]};
+function cfgFill(){ for(var id in CF) document.getElementById(id).value=String(S[CF[id][0]]); }
+function fixOrder(){ if(S.dmin>S.dmax){ var a=S.dmin; S.dmin=S.dmax; S.dmax=a; } if(S.cmin>S.cmax){ var b=S.cmin; S.cmin=S.cmax; S.cmax=b; } }
+Object.keys(CF).forEach(function(id){ var c=CF[id]; document.getElementById(id).onchange=function(){ S[c[0]]=clampN(this.value,c[1],c[2],c[3]); fixOrder(); cfgFill(); save(); render(); }; });
+function renderPW(){
+  var row=document.getElementById("L-pwrow"); row.innerHTML="";
+  row.appendChild(el("span","lab","Videos por semana:"));
+  row.appendChild(btn("−","sm",function(){ S.perweek=Math.max(1,S.perweek-1); save(); render(); }));
+  var v=el("b",null,String(S.perweek)); v.setAttribute("aria-label","Videos por semana"); row.appendChild(v);
+  row.appendChild(btn("+","sm",function(){ S.perweek=Math.min(14,S.perweek+1); save(); render(); }));
+}
+cfgFill();
+window.addEventListener("cfg-reset",function(){ S.dmin=10; S.dmax=15; S.cmin=2; S.cmax=4; S.csec=20; S.perweek=1; cfgFill(); save(); render(); });
 document.getElementById("L-fbclose").onclick=function(){ document.getElementById("L-fb").hidden=true; };
 window.addEventListener("resize",size);
 renderChips(); size(); render();
@@ -1360,6 +1414,14 @@ window.LongPend=function(){ return ofStatus("pend").length; };
       document.getElementById("expblock-f").textContent="Se guarda en Descargas: "+fileName();
     }
   };
+  var ce=document.getElementById("cfg-exp"); ce.value=String(window.EXP_LIMIT);
+  function setLimit(v){ window.EXP_LIMIT=v; ce.value=String(v); try{ localStorage.setItem("rv-exp-limit",String(v)); }catch(e){} window.updExport(); }
+  ce.onchange=function(){ var v=Math.round(+ce.value); if(!isFinite(v)||v<1) v=1; if(v>50) v=50; setLimit(v); };
+  document.getElementById("cfg-reset").onclick=function(){
+    var o=document.getElementById("ov"); document.getElementById("ovmsg").textContent="¿Volver a los valores originales de la configuración? No toca tus Shorts, videos ni plantillas."; o.hidden=false;
+    document.getElementById("ovno").onclick=function(){ o.hidden=true; };
+    document.getElementById("ovyes").onclick=function(){ o.hidden=true; setLimit(5); window.dispatchEvent(new Event("cfg-reset")); toastMsg("Valores restablecidos"); };
+  };
   document.getElementById("expfab").onclick=exportNow;
   document.getElementById("expblock-b").onclick=exportNow;
   document.getElementById("bk-dl").onclick=exportNow;
@@ -1392,12 +1454,16 @@ window.LongPend=function(){ return ofStatus("pend").length; };
 })();
 
 (function(){
-  var V={home:"v-home",shorts:"v-shorts",long:"v-long","shorts-prod":"v-shorts-prod","long-prod":"v-long-prod","shorts-done":"v-shorts-done","long-done":"v-long-done",backup:"v-backup"};
+  var V={home:"v-home",shorts:"v-shorts",long:"v-long","shorts-prod":"v-shorts-prod","long-prod":"v-long-prod","shorts-done":"v-shorts-done","long-done":"v-long-done",backup:"v-backup",config:"v-config"};
+  var cur="home", prev="home";
   function counts(){
     try{ document.getElementById("cnt-shorts").textContent=window.ShortsPend()+" pendientes en la ruleta"; }catch(e){}
     try{ document.getElementById("cnt-long").textContent=window.LongPend()+" temas pendientes"; }catch(e){}
   }
   function go(v){
+    if(v==="back") v=prev||"home";
+    if(v==="config" && cur!=="config") prev=cur;
+    cur=v;
     for(var k in V){ document.getElementById(V[k]).hidden=(k!==v); }
     window.scrollTo(0,0);
     if(v==="backup") window.fillBackup();
