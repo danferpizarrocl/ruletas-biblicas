@@ -71,6 +71,8 @@ select,input[type=text]{font:inherit;padding:8px;border-radius:8px;border:1px so
 ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 li{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 li.prod{border-color:var(--prod);border-width:2px}
+li.donei{border-color:var(--ok);border-width:2px;background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+li.donei .t{color:var(--ok)} li.donei .caps{margin:0;padding-left:20px;font-size:.92em;color:var(--ok)}
 li .top{display:flex;gap:10px;align-items:flex-start}
 li .n{font-weight:700;min-width:26px;font-variant-numeric:tabular-nums}
 li .t{flex:1;overflow-wrap:anywhere}
@@ -379,6 +381,16 @@ window.showWin=function(o){
   document.getElementById("win-home").onclick=function(){ w.hidden=true; };
   w.hidden=false; a.focus();
 };
+/* ===== Series: texto común del prompt ===== */
+window.serBlock=function(name,i,caps){
+  var N=caps.length, last=i===N-1, q=function(x){ return x.charAt(0)==="«"?x:"«"+x+"»"; };
+  return "\n\nSerie: «"+name+"», capítulo "+(i+1)+" de "+N+".\n"
+    +(i>0?"Capítulo anterior: "+q(caps[i-1])+".":"Es el primer capítulo de la serie.")+"\n"
+    +(last?"Es el último capítulo de la serie.":"Capítulo siguiente: "+q(caps[i+1])+".")+"\n"
+    +"Mantén la continuidad: al inicio di que es la parte "+(i+1)+" de «"+name+"»"
+    +(last?" y al final cierra la serie con un resumen breve.":" y al final invita a ver la parte siguiente.");
+};
+window.SENS="\n\nEnfoque obligatorio: lectura y reflexión bíblica. No des consejo médico ni psicológico ni presentes al narrador como orientador o terapeuta.";
 /* ===== Ruleta de Shorts ===== */
 (function(){
 var FORMATS = {
@@ -461,10 +473,14 @@ var TEMAS = [
   {id:4,name:"Encuentros con Jesús",hex:"#7a4a8a"},
   {id:5,name:"Pasión y cruz",hex:"#8a3b2a"},
   {id:6,name:"Resurrección y después",hex:"#2f7a74"},
-  {id:7,name:"Otros temas",hex:"#6e5634"},
+  {id:7,name:"Personas cerca de Jesús",hex:"#6e5634"},
   {id:8,name:"¿Qué haría Jesús?",hex:"#3a6ea5"},
   {id:9,name:"¿Sabías que…?",hex:"#8a4f6e"},
-  {id:10,name:"Consuelo y reflexión",hex:"#4f7a4a"}
+  {id:10,name:"Consuelo y reflexión",hex:"#4f7a4a"},
+  {id:11,name:"Mitos y verdades",hex:"#9a3f5a"},
+  {id:12,name:"Frases de Jesús para hoy",hex:"#2f6f9a"},
+  {id:13,name:"Oraciones cortas para momentos",hex:"#6a7a2f"},
+  {id:14,name:"Mensajes para alguien",hex:"#b0603a"}
 ];
 var TEMA_BASE = {};
 [[1,[1,12,22,23,24,25,33]],[2,[2,3,5,6,7,8,9,10,11,17,18,19,20,21,31,32,35,45]],[3,[15,26,29,30,34,44,50,51]],
@@ -474,6 +490,23 @@ var TEMA_BASE = {};
 /* Nuevos propuestos P1-P50 (versión 0.1): [formato, tema, título]. Se suman una sola vez, desde el número más alto que ya exista. */
 var NEWP = [["B", 8, "¿Qué haría Jesús en un hospital lleno de gente sin esperanza?"], ["B", 8, "¿Qué haría Jesús si un niño se burla de otro en el colegio?"], ["B", 8, "¿Qué haría Jesús en una pelea familiar por una herencia?"], ["B", 8, "¿Qué haría Jesús en un mercado donde cobran de más a los pobres?"], ["B", 8, "¿Qué haría Jesús ante alguien que pide perdón después de años de rencor?"], ["B", 8, "¿Qué haría Jesús en el funeral de un niño?"], ["B", 8, "¿Qué haría Jesús con un vecino que nunca lo saluda?"], ["B", 8, "¿Qué haría Jesús en una mina, junto a los trabajadores?"], ["B", 8, "¿Qué haría Jesús con alguien que solo quiere que lo vean?"], ["B", 8, "¿Qué haría Jesús en una cárcel?"], ["B", 8, "¿Qué haría Jesús ante un padre que acaba de perder su trabajo?"], ["B", 8, "¿Qué haría Jesús en una fiesta donde nadie quiere sentarse con los que están solos?"], ["B", 8, "¿Qué haría Jesús con un político que miente a su pueblo?"], ["B", 8, "¿Qué haría Jesús en las redes sociales, donde todos juzgan?"], ["B", 8, "¿Qué haría Jesús con un empresario que explota a sus trabajadores?"], ["B", 8, "¿Qué haría Jesús con alguien que dejó de creer en Dios?"], ["B", 8, "¿Qué haría Jesús ante un enfermo de cáncer que pregunta «¿por qué yo?»?"], ["B", 8, "¿Qué haría Jesús en un aeropuerto lleno de extraños?"], ["C", 3, "El tesoro escondido en el campo"], ["C", 3, "La perla de gran valor"], ["C", 3, "La red llena de peces"], ["C", 3, "El grano de mostaza"], ["C", 3, "La levadura en la masa"], ["C", 3, "El rico insensato"], ["C", 3, "El siervo que no perdonó"], ["C", 3, "Los trabajadores de la viña"], ["C", 3, "La fiesta de bodas del rey"], ["C", 3, "Las diez vírgenes y el aceite"], ["C", 3, "Los dos hijos y la viña"], ["C", 3, "El administrador astuto"], ["C", 3, "El fariseo y el publicano que oraban"], ["C", 3, "El rico y Lázaro"], ["C", 3, "El juez injusto y la viuda insistente"], ["C", 3, "El amigo que pide pan a medianoche"], ["C", 3, "Los dos deudores"], ["C", 3, "El constructor sensato y el insensato"], ["D", 9, "¿Sabías que Jesús comparó a sus seguidores con la sal de la tierra?"], ["D", 9, "¿Sabías que Jesús llamaba a Dios «Abba», papá?"], ["D", 9, "¿Sabías qué significa la palabra «Mesías»?"], ["D", 9, "¿Sabías qué eran las filacterias que usaban los fariseos?"], ["D", 9, "¿Sabías qué comían los discípulos cuando caminaban por los campos?"], ["D", 9, "¿Sabías qué era el Sanedrín y qué poder tenía?"], ["D", 9, "¿Sabías qué pájaros menciona Jesús cuando habla de la providencia?"], ["D", 9, "¿Sabías por qué Jesús comía con pecadores?"], ["E", 10, "¿Qué te dice la Biblia cuando nadie te entiende?"], ["E", 10, "¿Qué te dice Jesús cuando fallas?"], ["E", 10, "¿Qué te dice la Biblia cuando estás de duelo?"], ["E", 10, "¿Qué te dice la Biblia cuando tienes miedo al futuro?"], ["E", 10, "¿Qué enseña la Biblia sobre la gratitud en tiempos difíciles?"], ["E", 10, "¿Qué te dice la Biblia cuando sientes que no vales nada?"]];
 var PROD_SEED=[9,25,36,37,49,59];
+/* Versión 0.2: Shorts sueltos nuevos [formato, tema, título]. Se suman una sola vez desde el número más alto que ya exista. */
+var NEW250 = [["B", 1, "La anunciación a María"], ["B", 1, "José y el sueño del ángel"], ["B", 1, "Los pastores de Belén"], ["B", 1, "La presentación de Jesús en el templo"], ["B", 1, "La huida a Egipto"], ["B", 1, "Juan el Bautista prepara el camino"], ["B", 1, "Jesús lee en la sinagoga de Nazaret"], ["B", 1, "Rechazado en su propio pueblo"], ["B", 1, "Jesús elige a los doce"], ["B", 1, "«El Reino de Dios está cerca»: su primera predicación"], ["C", 3, "La moneda perdida"], ["B", 4, "La mujer que lloró a sus pies en casa de Simón"], ["B", 4, "María de Betania y el perfume de nardo"], ["B", 4, "Jesús y los discípulos de Juan: ¿por qué no ayunan?"], ["B", 4, "Los griegos que querían ver a Jesús"], ["B", 4, "La madre de Santiago y Juan pide los primeros puestos"], ["B", 4, "¿Pagar impuestos al César?"], ["B", 4, "Los saduceos y la pregunta sobre la resurrección"], ["B", 4, "Sus hermanos no le creían"], ["B", 4, "Juan el Bautista desde la cárcel: «¿Eres tú?»"], ["B", 4, "El escriba que «no estaba lejos del Reino»"], ["B", 5, "Judas y las 30 monedas"], ["B", 5, "Barrabás, el preso liberado"], ["B", 5, "La corona de espinas"], ["B", 5, "Simón de Cirene carga la cruz"], ["B", 5, "María al pie de la cruz"], ["B", 5, "La sepultura de Jesús"], ["B", 6, "María Magdalena en el huerto: «¡Maestro!»"], ["B", 6, "Los guardias de la tumba"], ["B", 6, "Se aparece a más de 500"], ["B", 6, "La promesa del Espíritu Santo"], ["B", 6, "Pentecostés"], ["B", 6, "Matías ocupa el lugar de Judas"], ["B", 6, "Pedro y Juan sanan al cojo del templo"], ["B", 6, "Esteban, el primer mártir"], ["B", 6, "Saulo en el camino a Damasco"], ["B", 6, "Ananías visita a Saulo"], ["B", 7, "Juan el Bautista: quién era"], ["B", 7, "José, el carpintero"], ["B", 7, "Lucas, el médico que lo investigó todo"], ["B", 7, "Teófilo, a quien Lucas escribió"], ["B", 7, "Lázaro, el amigo de Jesús"], ["B", 7, "José de Arimatea"], ["B", 7, "Zacarías e Isabel"], ["B", 7, "Santiago, el hermano de Jesús"], ["B", 7, "Malco, el siervo de la oreja sanada"], ["B", 7, "Anás y Caifás, los sumos sacerdotes"], ["B", 7, "Herodes Antipas"], ["B", 7, "Poncio Pilato"], ["B", 7, "Ana, la profetisa que esperó toda su vida"], ["B", 7, "Juan Marcos, el joven que huyó"], ["B", 7, "Gamaliel, el maestro prudente"], ["B", 7, "Claudia Prócula, la esposa de Pilato"], ["D", 9, "¿Sabías qué significa la palabra «Evangelio»?"], ["D", 9, "¿Sabías cuánto valía un denario?"], ["D", 9, "¿Sabías que el mar de Galilea es un lago?"], ["D", 9, "¿Sabías por qué judíos y samaritanos no se hablaban?"], ["D", 9, "¿Sabías qué era un publicano?"], ["D", 9, "¿Sabías cómo se celebraba la Pascua judía?"], ["D", 9, "¿Sabías que Jesús oraba de madrugada?"], ["D", 9, "¿Sabías qué era una sinagoga?"], ["D", 9, "¿Sabías qué era una dracma?"], ["E", 10, "¿Qué te dice la Biblia cuando Dios parece estar en silencio?"], ["E", 10, "¿Qué te dice la Biblia cuando cargas con culpa?"], ["E", 10, "¿Qué te dice la Biblia cuando estás cansado de todo?"], ["E", 10, "¿Qué te dice la Biblia cuando alguien te traicionó?"], ["E", 10, "¿Qué te dice la Biblia cuando te sientes solo entre mucha gente?"], ["E", 10, "¿Qué te dice la Biblia cuando las cosas no salen como planeaste?"], ["E", 10, "¿Qué te dice la Biblia cuando extrañas a alguien?"], ["E", 10, "¿Qué te dice la Biblia cuando dudas de tu fe?"], ["E", 10, "¿Qué te dice la Biblia cuando te cuesta perdonar?"], ["E", 10, "¿Qué te dice la Biblia cuando sientes que llegaste tarde?"], ["E", 10, "¿Qué te dice la Biblia cuando tienes que empezar de nuevo?"], ["E", 10, "¿Qué te dice la Biblia cuando la respuesta no llega?"], ["D", 11, "¿Eran tres los Reyes Magos?"], ["D", 11, "¿Fue una manzana el fruto prohibido?"], ["D", 11, "¿Jesús nació un 25 de diciembre?"], ["D", 11, "¿Había un burro en el pesebre?"], ["D", 11, "¿«Ayúdate que Dios te ayudará» está en la Biblia?"], ["D", 11, "¿A Jonás se lo tragó una ballena?"], ["D", 11, "¿Jesús tenía el pelo largo?"], ["D", 11, "¿El dinero es la raíz de todos los males?"], ["D", 11, "¿Pedro fue crucificado cabeza abajo?"], ["D", 11, "¿Jesús murió un viernes?"], ["D", 11, "¿María Magdalena era prostituta?"], ["D", 11, "¿Los ángeles tienen alas?"], ["D", 11, "¿«Lucifer» aparece en la Biblia?"], ["D", 11, "¿Jesús nunca se rio?"], ["D", 11, "¿Los discípulos eran ignorantes?"], ["D", 11, "¿Cuántos animales subieron al arca?"], ["D", 11, "¿«Dios no te da más de lo que puedes soportar» está en la Biblia?"], ["B", 12, "«No se turbe su corazón»"], ["B", 12, "«Amen a sus enemigos»"], ["B", 12, "«Pidan y se les dará»"], ["B", 12, "«No juzguen»"], ["B", 12, "«Ustedes son la luz del mundo»"], ["B", 12, "«No se preocupen por el mañana»"], ["B", 12, "«Den y se les dará»"], ["B", 12, "«El que quiera ser el primero, que sea el servidor»"], ["B", 12, "«Setenta veces siete»"], ["B", 12, "«Mi paz les dejo»"], ["B", 12, "«Yo estoy con ustedes todos los días»"], ["B", 12, "«Velen y oren»"], ["B", 12, "«La verdad los hará libres»"], ["B", 12, "«Lo que hicieron con uno de estos pequeños»"], ["B", 12, "«Ámense como yo los he amado»"], ["B", 12, "«Al que llama se le abre»"], ["B", 12, "«Nadie tiene amor más grande»"], ["E", 13, "Oración corta antes de dormir"], ["E", 13, "Oración corta al salir de casa"], ["E", 13, "Oración corta antes de un examen"], ["E", 13, "Oración corta al empezar el trabajo"], ["E", 13, "Oración corta antes de comer"], ["E", 13, "Oración corta por la familia"], ["E", 13, "Oración corta por un amigo enfermo"], ["E", 13, "Oración corta antes de tomar una decisión"], ["E", 13, "Oración corta para dar gracias"], ["E", 13, "Oración corta antes de un viaje"], ["E", 13, "Oración corta por los hijos"], ["E", 13, "Oración corta por tu país"], ["E", 13, "Oración corta para pedir perdón"], ["E", 13, "Oración corta por quien te hizo daño"], ["E", 13, "Oración corta al terminar la semana"], ["E", 13, "Oración corta por los que trabajan lejos de casa"], ["E", 13, "Oración corta para un nuevo comienzo"], ["E", 14, "Mensaje para tu mamá"], ["E", 14, "Mensaje para tu papá"], ["E", 14, "Mensaje para un amigo que se alejó"], ["E", 14, "Mensaje para quien está pasando un mal momento"], ["E", 14, "Mensaje para tu pareja"], ["E", 14, "Mensaje para tus hijos"], ["E", 14, "Mensaje para tus abuelos"], ["E", 14, "Mensaje para quien empieza un trabajo nuevo"], ["E", 14, "Mensaje para quien está lejos de casa"], ["E", 14, "Mensaje para quien está de cumpleaños"], ["E", 14, "Mensaje para un hermano con el que peleaste"], ["E", 14, "Mensaje para quien está en el hospital"], ["E", 14, "Mensaje para quien perdió a alguien"], ["E", 14, "Mensaje para un profesor que te marcó"], ["E", 14, "Mensaje para quien se siente olvidado"], ["E", 14, "Mensaje para quien está a punto de rendirse"], ["E", 14, "Mensaje para ti mismo"]];
+/* Pendiente que queda solo dentro de una serie (se quita de la ruleta si sigue pendiente y sin editar). */
+var S250_REMOVE={34:"Las Bienaventuranzas: el Sermón del Monte"};
+function merge250(s){
+  if(s.m250) return;
+  if(!s.ideas) s.ideas=DEFAULTS.map(function(x){ return {n:x.n,f:x.f,t:x.t}; });
+  s.ideas=s.ideas.filter(function(x){ return !(S250_REMOVE[x.n]===x.t && (s.status[x.n]||"pend")==="pend"); });
+  var mx=0, titles={};
+  s.ideas.forEach(function(x){ if(x.n>mx) mx=x.n; titles[x.t]=1; });
+  ["status","images","times"].forEach(function(k){ Object.keys(s[k]||{}).forEach(function(n){ if(+n>mx) mx=+n; }); });
+  NEW250.forEach(function(x){ if(titles[x[2]]) return; mx++; s.ideas.push({n:mx,f:x[0],tm:x[1],t:x[2]}); });
+  s.m250=true;
+  try{ localStorage.setItem(KEY,JSON.stringify(s)); }catch(e){}
+}
+/* Series de Shorts: [nombre, formato, capítulos en orden]. */
+var SERIES = [["Los 12 apóstoles", "B", ["Pedro, la roca", "Andrés, el primero en seguirlo", "Santiago, el primer apóstol mártir", "Juan, el discípulo amado", "Felipe, el que preguntaba", "Bartolomé, el israelita sin engaño", "Tomás, el que necesitaba ver", "Mateo, de la mesa de impuestos al evangelio", "Santiago el Menor, el apóstol silencioso", "Tadeo, el de la pregunta en la última cena", "Simón el zelote, de rebelde a discípulo", "Judas Iscariote, el que lo entregó"]], ["La última semana de Jesús, día por día", "B", ["Domingo: Jesús entra en Jerusalén", "Lunes: la higuera y el templo", "Martes: las preguntas en el templo", "Miércoles: Judas negocia la traición", "Jueves: la cena y Getsemaní", "Viernes: la cruz", "Sábado: el silencio de la tumba", "Domingo: ¡resucitó!"]], ["Las Bienaventuranzas, una por una", "B", ["Dichosos los pobres en espíritu", "Dichosos los que lloran", "Dichosos los mansos", "Dichosos los que tienen hambre y sed de justicia", "Dichosos los misericordiosos", "Dichosos los de corazón limpio", "Dichosos los que trabajan por la paz", "Dichosos los perseguidos"]], ["El Padrenuestro, frase por frase", "B", ["Padre nuestro que estás en el cielo", "Santificado sea tu nombre", "Venga tu Reino", "Hágase tu voluntad", "Danos hoy el pan de cada día", "Perdona nuestras ofensas", "No nos dejes caer en la tentación"]], ["Las 7 señales del Evangelio de Juan", "B", ["Señal 1: el agua en vino en Caná", "Señal 2: el hijo del funcionario sanado a distancia", "Señal 3: el paralítico de Betesda", "Señal 4: pan para cinco mil", "Señal 5: Jesús camina sobre el mar", "Señal 6: el ciego de nacimiento", "Señal 7: Lázaro sale de la tumba"]], ["Mujeres alrededor de Jesús", "B", ["María de Nazaret: el sí que lo cambió todo", "Marta de Betania: servir con el corazón", "María Magdalena: liberada para seguirlo", "Juana: de la corte de Herodes a seguir a Jesús", "Salomé: hasta el pie de la cruz", "Las mujeres que llegaron primero a la tumba"]], ["Desafío de 7 días", "E", ["Día 1: perdona a alguien", "Día 2: agradece tres cosas", "Día 3: un día sin quejarte", "Día 4: ayuda sin que nadie lo sepa", "Día 5: ora por quien te cuesta", "Día 6: lee un capítulo de Proverbios", "Día 7: un día de descanso con Dios"]], ["Los 7 «Yo soy» de Jesús", "B", ["Yo soy el pan de vida", "Yo soy la luz del mundo", "Yo soy la puerta", "Yo soy el buen pastor", "Yo soy la resurrección y la vida", "Yo soy el camino, la verdad y la vida", "Yo soy la vid verdadera"]], ["Los frutos del Espíritu", "E", ["El amor", "La alegría", "La paz", "La paciencia", "La amabilidad", "La bondad", "La fidelidad", "La humildad", "El dominio propio"]], ["La armadura de Dios", "E", ["El cinturón de la verdad", "La coraza de la justicia", "El calzado del evangelio de la paz", "El escudo de la fe", "El casco de la salvación", "La espada del Espíritu"]], ["Los Salmos más leídos", "E", ["Salmo 1: el árbol junto al agua", "Salmo 23: el Señor es mi pastor", "Salmo 27: el Señor es mi luz", "Salmo 46: Dios es nuestro refugio", "Salmo 51: un corazón limpio", "Salmo 91: bajo sus alas", "Salmo 121: alzo mis ojos a los montes", "Salmo 139: me conoces por completo"]], ["Personajes del Antiguo Testamento en 60 segundos", "A", ["Adán", "Abraham", "Isaac", "Jacob", "Moisés", "Josué", "Gedeón", "Samuel", "David", "Salomón"]], ["Los nombres de Jesús", "B", ["Emanuel: Dios con nosotros", "Cordero de Dios", "Hijo del Hombre", "Príncipe de Paz", "León de Judá", "Alfa y Omega", "El Verbo", "Hijo de David"]], ["Las preguntas que hizo Jesús", "B", ["«¿Qué buscan?»", "«¿Por qué tienen miedo?»", "«¿Quieres ser sano?»", "«¿Creen que puedo hacer esto?»", "«¿Quién me tocó?»", "«¿De qué discutían en el camino?»", "«¿También ustedes quieren irse?»", "«¿Por qué me llamas bueno?»"]], ["Promesas de Dios para cada día", "E", ["«No te dejaré ni te abandonaré»", "«Mi gracia te basta»", "«Todo ayuda para bien»", "«Sus misericordias son nuevas cada mañana»", "«Clama a mí y te responderé»", "«Enjugará toda lágrima»", "«Fiel y justo para perdonar»"]], ["Los 10 Mandamientos", "A", ["1. No tendrás otros dioses", "2. No harás ídolos", "3. No usarás el nombre de Dios en vano", "4. Santificarás el día de reposo", "5. Honra a tu padre y a tu madre", "6. No matarás", "7. No cometerás adulterio", "8. No robarás", "9. No darás falso testimonio", "10. No codiciarás"]], ["Pedro: de pescador a apóstol", "B", ["Simón, el pescador de Betsaida", "«Apártate de mí, que soy pecador»", "Pedro se hunde en el agua", "La espada en Getsemaní", "«Pedro, ¿me amas?»", "Pedro y Cornelio: la puerta abierta a todos"]], ["Oraciones famosas de la Biblia", "A", ["La oración de Ana", "La oración de Salomón en el templo", "La oración de Jonás desde el pez", "Daniel ora tres veces al día", "La oración de Ezequías", "El Magníficat de María", "La oración de Jesús por sus discípulos"]], ["Milagros del Antiguo Testamento", "A", ["El mar Rojo se abre", "El maná en el desierto", "Agua de la roca", "Las murallas de Jericó", "El día que el sol se detuvo", "Elías y el fuego del cielo", "Eliseo y el aceite de la viuda", "Naamán sanado en el Jordán"]], ["Amistades de la Biblia", "A", ["David y Jonatán", "Rut y Noemí", "Elías y Eliseo", "Moisés y Josué", "Pablo y Bernabé", "Pablo y Timoteo"]]];
 var VOCES=["Carmelo","Gabo","Jhenny"], CIERRES=["pregunta","oración","desafío"], ENCUADRES=["plano cerrado","plano abierto","escena de conjunto"];
 function mergeP50(s){
   if(!s.prod6){ s.status=s.status||{}; s.times=s.times||{}; PROD_SEED.forEach(function(n){ if((s.status[n]||"pend")==="pend"){ s.status[n]="prod"; s.times[n]={a:Date.now()}; } }); s.prod6=true; }
@@ -518,6 +551,7 @@ function load(){
   mergeDone5(s);
   s.trat=s.trat||{};
   mergeP50(s);
+  merge250(s);
   return s;
 }
 /* Una sola vez: pasa #14, #17, #26, #29 y #58 (lote de 5 Shorts) a Terminados. No quita ninguna otra idea. */
@@ -600,7 +634,9 @@ function tema(p){ return p.tm||TEMA_BASE[p.n]||7; }
 function temaObj(id){ for(var i=0;i<TEMAS.length;i++){ if(TEMAS[i].id===id) return TEMAS[i]; } return TEMAS[6]; }
 function pendT(id){ return ofStatus("pend").filter(function(x){ return tema(x)===id; }); }
 function wheelItems(){
-  if(S.tcat==null) return TEMAS.filter(function(t){ return pendT(t.id).length>0; }).map(function(t){ return {id:t.id,label:String(t.id),hex:t.hex}; });
+  if(S.tcat==="S") return serAvail().map(function(sv){ return {id:sv.id,label:String(sv.id),hex:"#3c3489"}; });
+  if(S.tcat==null){ var a=TEMAS.filter(function(t){ return pendT(t.id).length>0; }).map(function(t){ return {id:t.id,label:String(t.id),hex:t.hex}; });
+    if(serAvail().length) a.push({id:"S",label:"★",hex:"#26215c",star:1}); return a; }
   var hx=temaObj(S.tcat).hex; return pendT(S.tcat).map(function(x){ return {id:x.n,label:String(x.n),hex:hx}; });
 }
 function temaSelect(sel){
@@ -608,7 +644,17 @@ function temaSelect(sel){
   TEMAS.forEach(function(t){ var o=document.createElement("option"); o.value=t.id; o.textContent=t.id+". "+t.name; if(t.id===sel) o.selected=true; s.appendChild(o); });
   return s;
 }
-function byN(n){ var a=ideas(); for(var i=0;i<a.length;i++){ if(a[i].n===n) return a[i]; } return null; }
+function byN(n){ if(typeof n==="string") return serItem(n); var a=ideas(); for(var i=0;i<a.length;i++){ if(a[i].n===n) return a[i]; } return null; }
+/* ---------- Series ---------- */
+var SER=SERIES.map(function(x,i){ return {id:i+1,name:x[0],f:x[1],caps:x[2]}; });
+function serKey(id,i){ return "S"+id+"-"+(i+1); }
+function serObj(id){ return SER[id-1]; }
+function serNext(sv){ for(var i=0;i<sv.caps.length;i++){ var st=S.status[serKey(sv.id,i)]; if(st!=="done") return st==="prod"?-1:i; } return -2; }
+function serAvail(){ return SER.filter(function(sv){ return serNext(sv)>=0; }); }
+function serDone(sv){ var k=0; sv.caps.forEach(function(c,i){ if(S.status[serKey(sv.id,i)]==="done") k++; }); return k; }
+function serItem(key){ var m=/^S(\d+)-(\d+)$/.exec(String(key)); if(!m) return null; var sv=serObj(+m[1]), i=+m[2]-1; if(!sv||!sv.caps[i]) return null; return {n:key,ser:sv.id,i:i,tot:sv.caps.length,sname:sv.name,t:sv.caps[i],f:sv.f}; }
+function serItems(st){ var o=[]; SER.forEach(function(sv){ sv.caps.forEach(function(c,i){ var k=serKey(sv.id,i); if(S.status[k]===st) o.push(serItem(k)); }); }); return o; }
+function lbl(p){ return p.ser?"★ "+p.sname+" ("+(p.i+1)+"/"+p.tot+") — "+p.t:"Short #"+p.n+" — "+p.t; }
 function ofStatus(st){ return ideas().filter(function(x){ return (S.status[x.n]||"pend")===st; }); }
 function auto(){ return Math.max(1,Math.ceil(S.dur/S.clip)); }
 function imgs(n){ return S.images[n]!=null?S.images[n]:auto(); }
@@ -620,10 +666,12 @@ function setStatus(n,st){
 }
 function fmt(ts){ try{ return new Date(ts).toLocaleString("es-CL",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}); }catch(e){ return ""; } }
 function whenText(p){ var t=S.times[p.n]; if(!t) return ""; var s=""; if(t.a) s+="Asignado: "+fmt(t.a); if(t.t) s+=(s?" · ":"")+"Terminado: "+fmt(t.t); return s; }
-function nameOf(p){ return "Short religioso #"+p.n+" — "+p.t; }
+function nameOf(p){ return p.ser?"Short religioso #S"+p.ser+"."+(p.i+1)+" — "+p.sname+" ("+(p.i+1)+"/"+p.tot+"): "+p.t:"Short religioso #"+p.n+" — "+p.t; }
 function fillTpl(p){
-  var m={numero:p.n,titulo:p.t,formato:(FORMATS[p.f]||{name:""}).name,imagenes:imgs(p.n),duracion:S.dur,clip:S.clip};
+  var m={numero:p.ser?"S"+p.ser+"."+(p.i+1):p.n,titulo:p.t,formato:(FORMATS[p.f]||{name:""}).name,imagenes:imgs(p.n),duracion:S.dur,clip:S.clip};
   var s=S.tpl||DEFTPL; for(var k in m){ s=s.split("{"+k+"}").join(String(m[k])); }
+  if(p.ser){ var sv=serObj(p.ser); s+=window.serBlock(sv.name,p.i,sv.caps); }
+  if(!p.ser && tema(p)===10) s+=window.SENS;
   var tr=S.trat[p.n]; if(tr) s+="\n\nTratamiento sorteado: voz "+tr.v+", cierre con "+tr.c+", encuadre en "+tr.e+". Estilo visual siempre realista.";
   return s;
 }
@@ -659,7 +707,7 @@ function draw(){
     ctx.strokeStyle="rgba(255,255,255,.55)"; ctx.lineWidth=1; ctx.stroke();
     ctx.save(); ctx.rotate(a0+SEG/2); ctx.translate(r*0.82,0);
     var fs=Math.round(W*(N>20?0.047:N>10?0.06:0.075));
-    ctx.fillStyle="#fff"; ctx.font="700 "+fs+"px system-ui, sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillStyle=P[i].star?"#fac775":"#fff"; ctx.font="700 "+fs+"px system-ui, sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
     ctx.fillText(P[i].label,0,0); ctx.restore();
   }
   ctx.beginPath(); ctx.arc(0,0,W*0.06,0,2*Math.PI); ctx.fillStyle="#fff"; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle="rgba(0,0,0,.25)"; ctx.stroke();
@@ -676,9 +724,11 @@ function spin(){
   var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function end(){
     spinning=false; rot=0; document.getElementById("back").disabled=false;
-    if(stage2){ S.last=pick.id; S.status[pick.id]="prod"; S.times[pick.id]={a:Date.now()}; save(); render(); var wp=byN(pick.id), tt=temaObj(tema(wp)), more=S.tcat!=null;
+    if(stage2 && S.tcat==="S"){ var sv=serObj(pick.id), ci=serNext(sv), key=serKey(sv.id,ci); S.last=key; S.status[key]="prod"; S.times[key]={a:Date.now()}; save(); render(); var smore=S.tcat!=null;
+      showWin({tag:"★ Serie · "+sv.name,color:"#26215c",title:"Capítulo "+(ci+1)+" de "+sv.caps.length+" — "+sv.caps[ci],again:smore?"Girar nuevamente":"Volver a temas",onAgain:function(){ if(smore) spin(); }}); }
+    else if(stage2){ S.last=pick.id; S.status[pick.id]="prod"; S.times[pick.id]={a:Date.now()}; save(); render(); var wp=byN(pick.id), tt=temaObj(tema(wp)), more=S.tcat!=null;
       showWin({tag:"#"+wp.n+" · "+tt.name,color:tt.hex,title:"Short #"+wp.n+" — "+wp.t,again:more?"Girar nuevamente":"Volver a temas",onAgain:function(){ if(more) spin(); }}); }
-    else { S.tcat=pick.id; save(); render(); toast(temaObj(pick.id).name); }
+    else { S.tcat=pick.id; save(); render(); toast(pick.id==="S"?"★ Series":temaObj(pick.id).name); }
   }
   if(reduce){ rot=start+delta; draw(); end(); return; }
   function step(ts){
@@ -736,7 +786,8 @@ function acts(p){
 }
 function tagFor(p){
   var st=S.status[p.n]||"pend", f=FORMATS[p.f]||{name:"",hex:"#666"};
-  var t=el("span","tag","#"+p.n+" · "+f.name+(st==="prod"?" · EN PRODUCCIÓN":st==="done"?" · TERMINADO":""));
+  if(p.ser) f={name:"",hex:"#26215c"};
+  var t=el("span","tag",(p.ser?"★ Serie · "+p.sname+" · "+(p.i+1)+"/"+p.tot:"#"+p.n+" · "+f.name)+(st==="prod"?" · EN PRODUCCIÓN":st==="done"?" · TERMINADO":""));
   t.style.background=st==="prod"?"var(--prod)":st==="done"?"var(--ok)":f.hex; return t;
 }
 
@@ -745,17 +796,17 @@ function renderResult(){
   var box=document.getElementById("result"); box.innerHTML="";
   var p=S.last!=null?byN(S.last):null;
   if(!p){ box.appendChild(el("span","sub","Todavía no has girado.")); return; }
-  box.appendChild(tagFor(p)); box.appendChild(el("div","big","Short #"+p.n+" — "+p.t));
+  box.appendChild(tagFor(p)); box.appendChild(el("div","big",lbl(p)));
   var wh=whenText(p); if(wh) box.appendChild(el("div","when",wh));
   box.appendChild(stepper(p)); if((S.status[p.n]||"pend")!=="done") box.appendChild(tratBlock(p)); box.appendChild(acts(p));
 }
 function renderProd(){
-  var ul=document.getElementById("prod"); ul.innerHTML=""; var L=ofStatus("prod");
+  var ul=document.getElementById("prod"); ul.innerHTML=""; var L=ofStatus("prod").concat(serItems("prod"));
   if(!L.length){ var li0=el("li",null,"Ningún Short en producción. Gira la ruleta."); ul.appendChild(li0); return; }
   L.forEach(function(p){
     var li=el("li","prod"), top=el("div","top");
     var d=el("span","dot"); d.style.background="var(--prod)";
-    top.appendChild(d); top.appendChild(el("span","t b","Short #"+p.n+" — "+p.t));
+    top.appendChild(d); top.appendChild(el("span","t b",lbl(p)));
     li.appendChild(top); var wh=whenText(p); if(wh) li.appendChild(el("div","when",wh));
     li.appendChild(stepper(p)); li.appendChild(tratBlock(p)); li.appendChild(acts(p)); ul.appendChild(li);
   });
@@ -803,15 +854,24 @@ function renderList(){
     ul.appendChild(li);
   });
 }
+/* Terminados: en verde y sin botones (no se copian ni se devuelven). */
 function renderDone(){
-  var ul=document.getElementById("done"); ul.innerHTML=""; var L=ofStatus("done");
-  document.getElementById("donesum").textContent=L.length+(L.length===1?" Short terminado":" Shorts terminados");
-  if(!L.length) ul.appendChild(el("li",null,"Todavía no hay Shorts terminados."));
+  var ul=document.getElementById("done"); ul.innerHTML=""; var L=ofStatus("done"), SD=serItems("done");
+  document.getElementById("donesum").textContent=L.length+(L.length===1?" Short terminado":" Shorts terminados")+(SD.length?" · "+SD.length+(SD.length===1?" capítulo de serie":" capítulos de series"):"");
+  if(!L.length && !SD.length) ul.appendChild(el("li",null,"Todavía no hay Shorts terminados."));
+  SER.forEach(function(sv){
+    var k=serDone(sv); if(!k) return;
+    var li=el("li","donei"), top=el("div","top"), d=el("span","dot"); d.style.background="var(--ok)";
+    top.appendChild(d); top.appendChild(el("span","t b","★ "+sv.name+" · "+k+"/"+sv.caps.length+(k===sv.caps.length?" · serie completa":"")));
+    li.appendChild(top); var ol=el("ol","caps");
+    sv.caps.forEach(function(c,i){ if(S.status[serKey(sv.id,i)]==="done"){ var x=el("li",null,c); x.value=i+1; x.style.cssText="display:list-item;border:0;padding:0;background:none"; ol.appendChild(x); } });
+    li.appendChild(ol); ul.appendChild(li);
+  });
   L.forEach(function(p){
-    var li=el("li"), top=el("div","top"), d=el("span","dot"); d.style.background="var(--ok)";
+    var li=el("li","donei"), top=el("div","top"), d=el("span","dot"); d.style.background="var(--ok)";
     top.appendChild(d); top.appendChild(el("span","t b","Short #"+p.n+" — "+p.t));
     li.appendChild(top); var wh=whenText(p); if(wh) li.appendChild(el("div","when",wh));
-    li.appendChild(acts(p)); ul.appendChild(li);
+    ul.appendChild(li);
   });
 }
 function fmtSelect(sel){
@@ -833,28 +893,37 @@ function renderStats(){
   row.appendChild(btn("+","sm",function(){ S.perday=Math.min(30,S.perday+1); save(); render(); }));
 }
 function renderStage(){
-  var two=S.tcat!=null, items=wheelItems();
-  document.getElementById("stage").textContent=two
-    ? "Paso 2 · Shorts de "+S.tcat+". "+temaObj(S.tcat).name+" ("+items.length+")"
-    : "Paso 1 · Temas ("+items.length+" con Shorts)";
-  var sp=document.getElementById("spin"); sp.textContent=two?"Girar Short":"Girar tema"; sp.disabled=spinning||items.length===0;
+  var two=S.tcat!=null, ser=S.tcat==="S", items=wheelItems();
+  document.getElementById("stage").textContent=ser
+    ? "Paso 2 · ★ Series ("+items.length+" disponibles)"
+    : two ? "Paso 2 · Shorts de "+S.tcat+". "+temaObj(S.tcat).name+" ("+items.length+")"
+    : "Paso 1 · Temas ("+items.filter(function(x){ return !x.star; }).length+" con Shorts) y ★ Series";
+  var sp=document.getElementById("spin"); sp.textContent=ser?"Girar serie":two?"Girar Short":"Girar tema"; sp.disabled=spinning||items.length===0;
   document.getElementById("back").hidden=!two;
-  var lg=document.getElementById("legend"); lg.innerHTML=""; document.getElementById("legbox").hidden=two; document.getElementById("legsum").textContent="Ver temas ("+TEMAS.length+")";
+  var lg=document.getElementById("legend"); lg.innerHTML=""; document.getElementById("legbox").hidden=two&&!ser; document.getElementById("legsum").textContent=ser?"Ver series ("+SER.length+")":"Ver temas ("+TEMAS.length+")";
   if(!two){
     TEMAS.forEach(function(t){
       var n=pendT(t.id).length, li=el("li",n?"":"empty"), d=el("span","dot"); d.style.background=t.hex;
       li.appendChild(d); li.appendChild(el("span",null,t.id+". "+t.name));
       li.appendChild(el("span","cnt",n?n+" pendientes":"sin Shorts")); lg.appendChild(li);
     });
+    var na=serAvail().length, ls=el("li",na?"":"empty"), ds=el("span","dot"); ds.style.background="#26215c";
+    ls.appendChild(ds); ls.appendChild(el("span",null,"★ Series")); ls.appendChild(el("span","cnt",na+" disponibles")); lg.appendChild(ls);
+  } else if(ser){
+    SER.forEach(function(sv){
+      var nx=serNext(sv), li=el("li",nx>=0?"":"empty"), d=el("span","dot"); d.style.background="#3c3489";
+      li.appendChild(d); li.appendChild(el("span",null,sv.id+". "+sv.name));
+      li.appendChild(el("span","cnt",serDone(sv)+"/"+sv.caps.length+(nx===-1?" · en producción":nx===-2?" · terminada":""))); lg.appendChild(li);
+    });
   }
   canvas.setAttribute("aria-label",two?"Ruleta de Shorts del tema":"Ruleta de temas");
 }
 function render(){
-  if(S.tcat!=null && pendT(S.tcat).length===0){ S.tcat=null; save(); }
-  var P=ofStatus("pend").length;
+  if(S.tcat==="S"?!serAvail().length:(S.tcat!=null && pendT(S.tcat).length===0)){ S.tcat=null; save(); }
+  var P=ofStatus("pend").length, NP=ofStatus("prod").length+serItems("prod").length, ND=ofStatus("done").length+serItems("done").length;
   renderStage();
-  setBtn("btn-prod","En producción",ofStatus("prod").length); setBtn("btn-done","Terminados",ofStatus("done").length);
-  document.getElementById("pend-note").textContent=P+" pendientes en la ruleta · "+ofStatus("prod").length+" en producción · "+ofStatus("done").length+" terminados";
+  setBtn("btn-prod","En producción",NP); setBtn("btn-done","Terminados",ND);
+  document.getElementById("pend-note").textContent=P+" pendientes en la ruleta · "+serAvail().length+" series disponibles · "+NP+" en producción · "+ND+" terminados";
   draw(); renderResult(); renderProd(); renderList(); renderDone(); renderStats();
 }
 
@@ -877,7 +946,7 @@ document.getElementById("rstall").onclick=function(){
   ask("¿Dejar todos los Shorts como pendientes? Conserva tus ideas y tus cantidades de imágenes.",function(){ S.status={}; S.times={}; S.last=null; S.tcat=null; S.trat={}; save(); render(); });
 };
 document.getElementById("rstideas").onclick=function(){
-  ask("¿Volver a la lista base? Se borran las ideas que agregaste o editaste, los estados y las cantidades de imágenes.",function(){ S.ideas=null; S.status={}; S.times={}; S.images={}; S.last=null; S.tcat=null; S.trat={}; S.mergeP50=false; mergeP50(S); editing=null; save(); render(); });
+  ask("¿Volver a la lista base? Se borran las ideas que agregaste o editaste, los estados y las cantidades de imágenes.",function(){ S.ideas=null; S.status={}; S.times={}; S.images={}; S.last=null; S.tcat=null; S.trat={}; S.mergeP50=false; mergeP50(S); S.m250=false; merge250(S); editing=null; save(); render(); });
 };
 var tpl=document.getElementById("tpl"); tpl.value=S.tpl||DEFTPL;
 tpl.oninput=function(){ S.tpl=tpl.value; save(); };
@@ -896,7 +965,11 @@ var CATS = [
   {id:4,name:"Historia y arqueología",hex:"#6e5634"},
   {id:5,name:"Profecías y temas difíciles",hex:"#7a4a8a"},
   {id:6,name:"Vida práctica y reflexión",hex:"#a8742a"},
-  {id:7,name:"Formatos especiales",hex:"#2f7a74"}
+  {id:7,name:"Formatos especiales",hex:"#2f7a74"},
+  {id:8,name:"Mitos y verdades a fondo",hex:"#9a3f5a"},
+  {id:9,name:"Lo que la gente busca sobre Jesús",hex:"#3a6ea5"},
+  {id:10,name:"Vida cotidiana en el siglo I",hex:"#4f7a4a"},
+  {id:11,name:"Lugares de Jesús hoy",hex:"#b0603a"}
 ];
 var TITLES = [
  "Los años perdidos de Jesús","Las 7 palabras en la cruz","La última semana, día por día","Los milagros en orden cronológico","Las parábolas más incomprendidas","Getsemaní: la noche más larga","Los 6 juicios de Jesús","Los 40 días entre la resurrección y la ascensión","Las mujeres que siguieron a Jesús","Cómo vivía Jesús: comida, ropa y oficio","El bautismo en el Jordán","Las tentaciones en el desierto","El Sermón del Monte explicado","La transfiguración","Jesús contra los fariseos","Jesús expulsa a los mercaderes del templo","La Última Cena, paso a paso","La crucifixión, hora por hora","Las apariciones de Jesús resucitado","Las conversaciones de Jesús: Nicodemo, la samaritana y Zaqueo",
@@ -907,7 +980,11 @@ var TITLES = [
  "La ansiedad","El perdón","El dolor","Cómo oraba Jesús","El dinero","La familia","La fe en tiempos difíciles","El propósito de la vida","El miedo","La soledad","La ira","El matrimonio","El trabajo","La gratitud","El orgullo y la humildad","La envidia","Las promesas de esperanza","Las amistades","Cómo empezar a leer la Biblia","Los Salmos para momentos difíciles",
  "Antiguo vs Nuevo Testamento","Toda la Biblia en una línea de tiempo","Los 10 momentos más poderosos","Lo que creemos que dice la Biblia y no dice","Los nombres de Dios","Las mujeres más valientes","La Navidad real","La Semana Santa de principio a fin","Sueños y visiones","Los villanos de la Biblia","Los 10 Mandamientos, uno por uno","Las batallas más grandes","Los milagros del Antiguo Testamento","Los animales de la Biblia","Los números de la Biblia: 7, 12 y 40","Los jóvenes que Dios usó","Frases bíblicas que todos usan sin saberlo","Los reyes de Israel, buenos y malos","Las 12 tribus de Israel","Los objetos sagrados de la Biblia"
 ];
-var DEFAULTS = TITLES.map(function(t,i){ return {n:i+1,c:Math.floor(i/20)+1,t:t}; });
+/* Versión 0.2: 110 temas nuevos [categoría, título], #141 al #250. */
+var LNEW = [[1, "La infancia de Jesús según los evangelios"], [1, "Los viajes de Jesús en un mapa"], [1, "Las 3 veces que Jesús lloró"], [2, "Isaías"], [2, "Ezequiel"], [2, "Nehemías y la reconstrucción de los muros"], [3, "Timoteo y Tito"], [3, "Priscila y Aquila"], [3, "Santiago, el hermano de Jesús"], [4, "Masada"], [4, "Los samaritanos: historia de una enemistad"], [4, "Flavio Josefo: lo que escribió sobre Jesús"], [5, "Isaías 53, el siervo sufriente"], [5, "Daniel y los imperios que vendrían"], [5, "¿Qué dice la Biblia sobre la predestinación?"], [6, "La paciencia"], [6, "La esperanza cuando todo falla"], [6, "El descanso y el día de reposo"], [7, "Las comidas de la Biblia"], [7, "Los viajes más largos de la Biblia"], [7, "Las bendiciones de la Biblia"], [8, "¿Cómo era físicamente Jesús?"], [8, "¿María Magdalena era pecadora?"], [8, "El fruto prohibido: ¿era una manzana?"], [8, "¿Jesús nació en un establo?"], [8, "El infierno con fuego y tridente: de dónde salió esa imagen"], [8, "¿Satanás gobierna el infierno?"], [8, "¿San Pedro espera en la puerta del cielo?"], [8, "¿Los ángeles son bebés con alas?"], [8, "¿Jesús murió en una cruz con forma de T?"], [8, "¿Moisés tenía cuernos? La traducción que confundió al arte"], [8, "¿Los siete pecados capitales están en la Biblia?"], [8, "¿Eva fue la culpable de todo?"], [8, "¿Noé subió solo dos animales de cada especie?"], [8, "¿Judas se arrepintió?"], [8, "¿Jesús tenía 33 años al morir?"], [8, "¿La Biblia prohíbe los tatuajes?"], [8, "¿La Biblia habla de dinosaurios?"], [8, "¿La estrella de Belén fue un cometa?"], [8, "¿Lilith aparece en la Biblia?"], [8, "¿Jesús fue carpintero o albañil?"], [8, "¿La serpiente del Edén era el diablo?"], [8, "¿El Edén tenía una ubicación real?"], [9, "¿Jesús existió realmente?"], [9, "¿Jesús tuvo hermanos?"], [9, "¿Qué idioma hablaba Jesús?"], [9, "¿Jesús se casó?"], [9, "¿Cuánto medía Jesús?"], [9, "¿Por qué Jesús no escribió nada?"], [9, "¿Jesús era judío?"], [9, "¿Cuál era el apellido de Jesús?"], [9, "¿Por qué le decían el Nazareno?"], [9, "¿Jesús era pobre?"], [9, "¿Jesús tenía amigos?"], [9, "¿Jesús se enojaba?"], [9, "¿Jesús sabía que iba a morir?"], [9, "¿Por qué Judas traicionó a Jesús?"], [9, "¿Dónde está la tumba de Jesús?"], [9, "¿Jesús viajó a la India?"], [9, "¿Por qué Jesús eligió a 12 apóstoles?"], [9, "¿Qué significa «Cristo»?"], [9, "¿Qué pensaba su familia de Jesús?"], [9, "¿En qué año murió Jesús?"], [9, "¿Jesús sabía leer?"], [9, "¿Por qué Jesús se bautizó si no tenía pecado?"], [10, "Cómo eran las casas"], [10, "El trabajo de un pescador de Galilea"], [10, "Cómo se casaban"], [10, "Cómo se educaba a los niños"], [10, "La vida de una mujer en el siglo I"], [10, "El dinero y los impuestos"], [10, "Cómo se viajaba"], [10, "La medicina y los enfermos"], [10, "Los funerales y el luto"], [10, "El sábado: qué se podía hacer y qué no"], [10, "La sinagoga del pueblo"], [10, "Los pastores y sus ovejas"], [10, "Esclavos y siervos"], [10, "La higiene y el agua"], [10, "El pan de cada día: cómo se hacía"], [10, "El vino y las viñas"], [10, "Los mercados"], [10, "Los soldados romanos en Judea"], [10, "Las fiestas del año: Pascua, Pentecostés y Tabernáculos"], [10, "La luz de noche: lámparas de aceite"], [10, "Leprosos y marginados"], [10, "Carpinteros y artesanos"], [11, "El mar de Galilea"], [11, "El río Jordán y el lugar del bautismo"], [11, "El monte de las Bienaventuranzas"], [11, "El monte Tabor"], [11, "Getsemaní y el monte de los Olivos"], [11, "La Vía Dolorosa"], [11, "La iglesia del Santo Sepulcro"], [11, "El Muro de los Lamentos"], [11, "Betania"], [11, "Caná de Galilea"], [11, "Jericó"], [11, "Betsaida"], [11, "Magdala"], [11, "Cesarea de Filipo"], [11, "El estanque de Siloé"], [11, "El estanque de Betesda"], [11, "Emaús: ¿dónde estaba?"], [11, "Tabga, el lugar de los panes"], [11, "El desierto de Judea"], [11, "Samaria y el pozo de Jacob"], [11, "El Cenáculo"], [11, "Corazín, la ciudad que Jesús reprendió"], [11, "Cesarea Marítima, la ciudad de Pilato"]];
+var DEFAULTS = TITLES.map(function(t,i){ return {n:i+1,c:Math.floor(i/20)+1,t:t}; }).concat(LNEW.map(function(x,i){ return {n:141+i,c:x[0],t:x[1]}; }));
+/* Series de videos largos: [nombre, capítulos en orden]. */
+var SERIES = [["El Evangelio de Marcos", ["Marcos 1–2: el comienzo y las primeras sanaciones", "Marcos 3–4: los doce y las parábolas", "Marcos 5–6: poder sobre el mar, los demonios y la muerte", "Marcos 7–8: lo que contamina y quién es Jesús", "Marcos 9–10: la transfiguración y el camino a Jerusalén", "Marcos 11–12: la entrada y las preguntas en el templo", "Marcos 13–14: el discurso del fin y la última cena", "Marcos 15–16: la cruz y la tumba vacía"]], ["El Evangelio de Juan", ["Juan 1–3: el Verbo, Caná y Nicodemo", "Juan 4–6: la samaritana, Betesda y el pan de vida", "Juan 7–9: la fiesta, la adúltera y el ciego", "Juan 10–12: el buen pastor, Lázaro y la unción", "Juan 13–15: los pies lavados y la vid verdadera", "Juan 16–18: el Consolador, la oración y el arresto", "Juan 19–21: la cruz, la resurrección y el desayuno en la orilla"]], ["Hechos de los Apóstoles", ["Hechos 1–5: Pentecostés y la primera iglesia", "Hechos 6–9: Esteban, Felipe y Saulo", "Hechos 10–15: Pedro, Cornelio y el concilio de Jerusalén", "Hechos 16–20: Pablo por Grecia y Asia", "Hechos 21–28: el arresto de Pablo y el viaje a Roma"]], ["Los profetas menores", ["Oseas, Joel y Amós", "Abdías, Jonás y Miqueas", "Nahúm, Habacuc y Sofonías", "Hageo, Zacarías y Malaquías"]], ["Las parábolas del Reino", ["El sembrador y la cizaña", "La mostaza, la levadura y el tesoro escondido", "La perla, la red y el dueño de casa", "Qué enseñan juntas las parábolas del Reino"]], ["Las fiestas judías y Jesús", ["La Pascua y el Cordero", "Pentecostés: de la cosecha al Espíritu", "Tabernáculos: el agua y la luz", "La Dedicación: Jesús en el pórtico de Salomón"]], ["Los jueces olvidados de Israel", ["Otoniel y Aod", "Débora y Barac", "Jefté y su promesa", "Tola, Jair, Ibzán, Elón y Abdón: los jueces casi desconocidos"]], ["Los Salmos por temas", ["Salmos de alabanza", "Salmos de lamento", "Salmos de confianza", "Salmos de arrepentimiento", "Salmos mesiánicos"]], ["Proverbios: sabiduría para la vida", ["La sabiduría y el temor de Dios", "Las palabras y la lengua", "El trabajo, el dinero y la pereza", "La familia y la mujer virtuosa"]], ["Eclesiastés: el sentido de la vida", ["«Todo es vanidad»", "«Hay un tiempo para todo»", "La conclusión: teme a Dios"]], ["Las cartas de Pedro, Santiago y Juan", ["Santiago: una fe que se nota", "1 Pedro: esperanza en medio de la prueba", "2 Pedro y Judas: cuidado con los falsos maestros", "1, 2 y 3 Juan: Dios es amor"]], ["De Abraham a Jesús: la historia de Israel", ["Los patriarcas", "Egipto y el éxodo", "La conquista y los jueces", "El reino unido y el reino dividido", "El exilio y el regreso", "400 años de silencio y la llegada de Jesús"]], ["La iglesia después de los apóstoles", ["Los padres apostólicos", "Las persecuciones de Nerón y Domiciano", "Los mártires del siglo II", "Cómo se reunían los primeros cristianos", "Constantino y el fin de la persecución"]], ["Los 4 evangelios comparados", ["Mateo: Jesús, el rey prometido", "Marcos: Jesús, el siervo en acción", "Lucas: Jesús busca a los perdidos", "Juan: Jesús, el Hijo de Dios"]], ["Los milagros de Jesús por tipo", ["Las sanaciones", "Los milagros sobre la naturaleza", "Las resurrecciones", "Las liberaciones de demonios"]], ["La oración en la Biblia", ["La oración en el Antiguo Testamento", "Cómo enseñó Jesús a orar", "La oración en la iglesia primitiva", "Oraciones que Dios respondió"]], ["Jesús y la ley de Moisés", ["Jesús y el sábado", "«No vine a abolir, sino a cumplir»", "Puro e impuro: lo que de verdad contamina"]], ["Los pactos de Dios", ["El pacto con Noé", "El pacto con Abraham", "El pacto en el Sinaí", "El pacto con David", "El nuevo pacto"]], ["El Espíritu Santo en la Biblia", ["El Espíritu en el Antiguo Testamento", "El Espíritu en la vida de Jesús", "El Espíritu en la iglesia"]], ["La carta a los Romanos", ["Romanos 1–4: todos necesitamos gracia", "Romanos 5–8: libres en Cristo", "Romanos 9–11: el lugar de Israel", "Romanos 12–16: una vida transformada"]]];
 var DURACION = "10–15 minutos";
 
 var DEFTPL = [
@@ -933,12 +1010,32 @@ function load(){
   if(s.ideas===undefined) s.ideas=null;
   if(s.last===undefined) s.last=null;
   if(s.cat===undefined) s.cat=null;
+  /* Una sola vez: quien ya editó su lista recibe los 110 temas nuevos al final, sin repetir ni mover nada. */
+  if(!s.l250){
+    if(s.ideas){
+      var mx=0, titles={}; s.ideas.forEach(function(x){ if(x.n>mx) mx=x.n; titles[x.t]=1; });
+      ["status","times"].forEach(function(k){ Object.keys(s[k]||{}).forEach(function(n){ if(+n>mx) mx=+n; }); });
+      LNEW.forEach(function(x){ if(titles[x[1]]) return; mx++; s.ideas.push({n:mx,c:x[0],t:x[1]}); });
+    }
+    s.l250=true;
+    try{ localStorage.setItem(KEY,JSON.stringify(s)); }catch(e){}
+  }
   return s;
 }
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
 function ideas(){ return S.ideas||DEFAULTS; }
 function own(){ if(!S.ideas){ S.ideas=DEFAULTS.map(function(x){return {n:x.n,c:x.c,t:x.t};}); } return S.ideas; }
-function byN(n){ var a=ideas(); for(var i=0;i<a.length;i++){ if(a[i].n===n) return a[i]; } return null; }
+function byN(n){ if(typeof n==="string") return serItem(n); var a=ideas(); for(var i=0;i<a.length;i++){ if(a[i].n===n) return a[i]; } return null; }
+/* ---------- Series ---------- */
+var SER=SERIES.map(function(x,i){ return {id:i+1,name:x[0],caps:x[1]}; });
+function serKey(id,i){ return "S"+id+"-"+(i+1); }
+function serObj(id){ return SER[id-1]; }
+function serNext(sv){ for(var i=0;i<sv.caps.length;i++){ var st=S.status[serKey(sv.id,i)]; if(st!=="done") return st==="prod"?-1:i; } return -2; }
+function serAvail(){ return SER.filter(function(sv){ return serNext(sv)>=0; }); }
+function serDone(sv){ var k=0; sv.caps.forEach(function(c,i){ if(S.status[serKey(sv.id,i)]==="done") k++; }); return k; }
+function serItem(key){ var m=/^S(\d+)-(\d+)$/.exec(String(key)); if(!m) return null; var sv=serObj(+m[1]), i=+m[2]-1; if(!sv||!sv.caps[i]) return null; return {n:key,ser:sv.id,i:i,tot:sv.caps.length,sname:sv.name,t:sv.caps[i],c:0}; }
+function serItems(st){ var o=[]; SER.forEach(function(sv){ sv.caps.forEach(function(c,i){ var k=serKey(sv.id,i); if(S.status[k]===st) o.push(serItem(k)); }); }); return o; }
+function lbl(p){ return p.ser?"★ "+p.sname+" ("+(p.i+1)+"/"+p.tot+") — "+p.t:"Video #"+p.n+" — "+p.t; }
 function cat(id){ for(var i=0;i<CATS.length;i++){ if(CATS[i].id===id) return CATS[i]; } return {id:0,name:"",hex:"#666"}; }
 function ofStatus(st){ return ideas().filter(function(x){ return (S.status[x.n]||"pend")===st; }); }
 function pendIn(c){ return ofStatus("pend").filter(function(x){ return x.c===c; }); }
@@ -950,10 +1047,13 @@ function setStatus(n,st){
 }
 function fmt(ts){ try{ return new Date(ts).toLocaleString("es-CL",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}); }catch(e){ return ""; } }
 function whenText(p){ var t=S.times[p.n]; if(!t) return ""; var s=""; if(t.a) s+="Asignado: "+fmt(t.a); if(t.t) s+=(s?" · ":"")+"Terminado: "+fmt(t.t); return s; }
-function nameOf(p){ return "Video largo #"+p.n+" — "+p.t; }
+function nameOf(p){ return p.ser?"Video largo #S"+p.ser+"."+(p.i+1)+" — "+p.sname+" ("+(p.i+1)+"/"+p.tot+"): "+p.t:"Video largo #"+p.n+" — "+p.t; }
 function fillTpl(p){
-  var m={numero:p.n,titulo:p.t,categoria:cat(p.c).name,duracion:DURACION};
-  var s=S.tpl||DEFTPL; for(var k in m){ s=s.split("{"+k+"}").join(String(m[k])); } return s;
+  var m={numero:p.ser?"S"+p.ser+"."+(p.i+1):p.n,titulo:p.t,categoria:p.ser?"Serie «"+p.sname+"»":cat(p.c).name,duracion:DURACION};
+  var s=S.tpl||DEFTPL; for(var k in m){ s=s.split("{"+k+"}").join(String(m[k])); }
+  if(p.ser){ var sv=serObj(p.ser); s+=window.serBlock(sv.name,p.i,sv.caps); }
+  if(!p.ser && p.c===6) s+=window.SENS;
+  return s;
 }
 function toast(msg){
   var t=document.getElementById("toast"); t.textContent=msg; t.hidden=false;
@@ -969,7 +1069,9 @@ function copyText(txt){
 
 /* ---------- Ruletas ---------- */
 function wheelItems(){
-  if(S.cat==null) return activeCats().map(function(c){ return {id:c.id,label:String(c.id),hex:c.hex}; });
+  if(S.cat==="S") return serAvail().map(function(sv){ return {id:sv.id,label:String(sv.id),hex:"#3c3489"}; });
+  if(S.cat==null){ var a=activeCats().map(function(c){ return {id:c.id,label:String(c.id),hex:c.hex}; });
+    if(serAvail().length) a.push({id:"S",label:"★",hex:"#26215c",star:1}); return a; }
   var h=cat(S.cat).hex;
   return pendIn(S.cat).map(function(x){ return {id:x.n,label:String(x.n),hex:h}; });
 }
@@ -993,7 +1095,7 @@ function draw(){
     ctx.strokeStyle="rgba(255,255,255,.55)"; ctx.lineWidth=1; ctx.stroke();
     ctx.save(); ctx.rotate(a0+SEG/2); ctx.translate(r*0.80,0);
     var fs=Math.round(W*(N>14?0.047:N>8?0.06:0.085));
-    ctx.fillStyle="#fff"; ctx.font="700 "+fs+"px system-ui, sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillStyle=P[i].star?"#fac775":"#fff"; ctx.font="700 "+fs+"px system-ui, sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
     ctx.fillText(P[i].label,0,0); ctx.restore();
   }
   ctx.beginPath(); ctx.arc(0,0,W*0.06,0,2*Math.PI); ctx.fillStyle="#fff"; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle="rgba(0,0,0,.25)"; ctx.stroke();
@@ -1011,9 +1113,11 @@ function spin(){
   var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function end(){
     spinning=false; rot=0; document.getElementById("L-back").disabled=false;
-    if(stage2){ S.last=pick.id; S.status[pick.id]="prod"; S.times[pick.id]={a:Date.now()}; save(); render(); var wp=byN(pick.id), cc=cat(wp.c), more=S.cat!=null;
+    if(stage2 && S.cat==="S"){ var sv=serObj(pick.id), ci=serNext(sv), key=serKey(sv.id,ci); S.last=key; S.status[key]="prod"; S.times[key]={a:Date.now()}; save(); render(); var smore=S.cat!=null;
+      showWin({tag:"★ Serie · "+sv.name,color:"#26215c",title:"Capítulo "+(ci+1)+" de "+sv.caps.length+" — "+sv.caps[ci],again:smore?"Girar nuevamente":"Volver a categorías",onAgain:function(){ if(smore) spin(); }}); }
+    else if(stage2){ S.last=pick.id; S.status[pick.id]="prod"; S.times[pick.id]={a:Date.now()}; save(); render(); var wp=byN(pick.id), cc=cat(wp.c), more=S.cat!=null;
       showWin({tag:"#"+wp.n+" · "+cc.name,color:cc.hex,title:"Video #"+wp.n+" — "+wp.t,again:more?"Girar nuevamente":"Volver a categorías",onAgain:function(){ if(more) spin(); }}); }
-    else { S.cat=pick.id; save(); render(); toast(cat(pick.id).name); }
+    else { S.cat=pick.id; save(); render(); toast(pick.id==="S"?"★ Series":cat(pick.id).name); }
   }
   if(reduce){ rot=start+delta; draw(); setTimeout(end,300); return; }
   function step(ts){
@@ -1044,7 +1148,8 @@ function acts(p){
 }
 function tagFor(p){
   var st=S.status[p.n]||"pend", c=cat(p.c);
-  var t=el("span","tag","#"+p.n+" · "+c.name+(st==="prod"?" · EN PRODUCCIÓN":st==="done"?" · TERMINADO":""));
+  if(p.ser) c={name:"",hex:"#26215c"};
+  var t=el("span","tag",(p.ser?"★ Serie · "+p.sname+" · "+(p.i+1)+"/"+p.tot:"#"+p.n+" · "+c.name)+(st==="prod"?" · EN PRODUCCIÓN":st==="done"?" · TERMINADO":""));
   t.style.background=st==="prod"?"var(--prod)":st==="done"?"var(--ok)":c.hex; return t;
 }
 function catSelect(sel){
@@ -1055,21 +1160,30 @@ function catSelect(sel){
 
 /* ---------- Render ---------- */
 function renderWheel(){
-  var two=S.cat!=null, items=wheelItems();
-  document.getElementById("L-stage").textContent=two
-    ? "Paso 2 · Temas de "+S.cat+". "+cat(S.cat).name+" ("+items.length+")"
-    : "Paso 1 · Categorías ("+items.length+" con temas)";
+  var two=S.cat!=null, ser=S.cat==="S", items=wheelItems();
+  document.getElementById("L-stage").textContent=ser
+    ? "Paso 2 · ★ Series ("+items.length+" disponibles)"
+    : two ? "Paso 2 · Temas de "+S.cat+". "+cat(S.cat).name+" ("+items.length+")"
+    : "Paso 1 · Categorías ("+items.filter(function(x){ return !x.star; }).length+" con temas) y ★ Series";
   var sp=document.getElementById("L-spin");
-  sp.textContent=two?"Girar tema":"Girar categoría";
+  sp.textContent=ser?"Girar serie":two?"Girar tema":"Girar categoría";
   sp.disabled=spinning||items.length===0;
   document.getElementById("L-back").hidden=!two;
   var lg=document.getElementById("L-legend"); lg.innerHTML="";
-  document.getElementById("L-legbox").hidden=two; document.getElementById("L-legsum").textContent="Ver categorías ("+CATS.length+")";
+  document.getElementById("L-legbox").hidden=two&&!ser; document.getElementById("L-legsum").textContent=ser?"Ver series ("+SER.length+")":"Ver categorías ("+CATS.length+")";
   if(!two){
     CATS.forEach(function(c){
       var n=pendIn(c.id).length, li=el("li",n?"":"empty"), d=el("span","dot"); d.style.background=c.hex;
       li.appendChild(d); li.appendChild(el("span",null,c.id+". "+c.name));
       li.appendChild(el("span","cnt",n?n+" pendientes":"sin temas")); lg.appendChild(li);
+    });
+    var na=serAvail().length, ls=el("li",na?"":"empty"), ds=el("span","dot"); ds.style.background="#26215c";
+    ls.appendChild(ds); ls.appendChild(el("span",null,"★ Series")); ls.appendChild(el("span","cnt",na+" disponibles")); lg.appendChild(ls);
+  } else if(ser){
+    SER.forEach(function(sv){
+      var nx=serNext(sv), li=el("li",nx>=0?"":"empty"), d=el("span","dot"); d.style.background="#3c3489";
+      li.appendChild(d); li.appendChild(el("span",null,sv.id+". "+sv.name));
+      li.appendChild(el("span","cnt",serDone(sv)+"/"+sv.caps.length+(nx===-1?" · en producción":nx===-2?" · terminada":""))); lg.appendChild(li);
     });
   }
   canvas.setAttribute("aria-label",two?"Ruleta de temas":"Ruleta de categorías");
@@ -1079,18 +1193,18 @@ function renderResult(){
   var box=document.getElementById("L-result"); box.innerHTML="";
   var p=S.last!=null?byN(S.last):null;
   if(!p){ box.appendChild(el("span","sub","Todavía no has girado.")); return; }
-  box.appendChild(tagFor(p)); box.appendChild(el("div","big","Video #"+p.n+" — "+p.t));
+  box.appendChild(tagFor(p)); box.appendChild(el("div","big",lbl(p)));
   box.appendChild(el("div","when","Duración objetivo: "+DURACION));
   var wh=whenText(p); if(wh) box.appendChild(el("div","when",wh));
   box.appendChild(acts(p));
 }
 function renderProd(){
-  var ul=document.getElementById("L-prod"); ul.innerHTML=""; var L=ofStatus("prod");
+  var ul=document.getElementById("L-prod"); ul.innerHTML=""; var L=ofStatus("prod").concat(serItems("prod"));
   if(!L.length){ ul.appendChild(el("li",null,"Ningún video en producción. Gira la ruleta.")); return; }
   L.forEach(function(p){
-    var li=el("li","prod"), top=el("div","top"), d=el("span","dot"); d.style.background=cat(p.c).hex;
-    top.appendChild(d); top.appendChild(el("span","t b","Video #"+p.n+" — "+p.t));
-    li.appendChild(top); li.appendChild(el("div","when",cat(p.c).name));
+    var li=el("li","prod"), top=el("div","top"), d=el("span","dot"); d.style.background=p.ser?"#26215c":cat(p.c).hex;
+    top.appendChild(d); top.appendChild(el("span","t b",lbl(p)));
+    li.appendChild(top); li.appendChild(el("div","when",p.ser?"★ Serie":cat(p.c).name));
     var wh=whenText(p); if(wh) li.appendChild(el("div","when",wh));
     li.appendChild(acts(p)); ul.appendChild(li);
   });
@@ -1137,22 +1251,32 @@ function renderList(){
     ul.appendChild(li);
   });
 }
+/* Terminados: en verde y sin botones (no se copian ni se devuelven). */
 function renderDone(){
-  var ul=document.getElementById("L-done"); ul.innerHTML=""; var L=ofStatus("done");
-  document.getElementById("L-donesum").textContent=L.length+(L.length===1?" video terminado":" videos terminados");
-  if(!L.length) ul.appendChild(el("li",null,"Todavía no hay videos terminados."));
+  var ul=document.getElementById("L-done"); ul.innerHTML=""; var L=ofStatus("done"), SD=serItems("done");
+  document.getElementById("L-donesum").textContent=L.length+(L.length===1?" video terminado":" videos terminados")+(SD.length?" · "+SD.length+(SD.length===1?" capítulo de serie":" capítulos de series"):"");
+  if(!L.length && !SD.length) ul.appendChild(el("li",null,"Todavía no hay videos terminados."));
+  SER.forEach(function(sv){
+    var k=serDone(sv); if(!k) return;
+    var li=el("li","donei"), top=el("div","top"), d=el("span","dot"); d.style.background="var(--ok)";
+    top.appendChild(d); top.appendChild(el("span","t b","★ "+sv.name+" · "+k+"/"+sv.caps.length+(k===sv.caps.length?" · serie completa":"")));
+    li.appendChild(top); var ol=el("ol","caps");
+    sv.caps.forEach(function(c,i){ if(S.status[serKey(sv.id,i)]==="done"){ var x=el("li",null,c); x.value=i+1; x.style.cssText="display:list-item;border:0;padding:0;background:none"; ol.appendChild(x); } });
+    li.appendChild(ol); ul.appendChild(li);
+  });
   L.forEach(function(p){
-    var li=el("li"), top=el("div","top"), d=el("span","dot"); d.style.background="var(--ok)";
+    var li=el("li","donei"), top=el("div","top"), d=el("span","dot"); d.style.background="var(--ok)";
     top.appendChild(d); top.appendChild(el("span","t b","Video #"+p.n+" — "+p.t));
     li.appendChild(top); var wh=whenText(p); if(wh) li.appendChild(el("div","when",wh));
-    li.appendChild(acts(p)); ul.appendChild(li);
+    ul.appendChild(li);
   });
 }
 function render(){
-  if(S.cat!=null && pendIn(S.cat).length===0){ S.cat=null; save(); }
-  document.getElementById("L-pend-note").textContent=ofStatus("pend").length+" pendientes · "+ofStatus("prod").length+" en producción · "+ofStatus("done").length+" terminados";
+  if(S.cat==="S"?!serAvail().length:(S.cat!=null && pendIn(S.cat).length===0)){ S.cat=null; save(); }
+  var NP=ofStatus("prod").length+serItems("prod").length, ND=ofStatus("done").length+serItems("done").length;
+  document.getElementById("L-pend-note").textContent=ofStatus("pend").length+" pendientes · "+serAvail().length+" series disponibles · "+NP+" en producción · "+ND+" terminados";
   renderWheel(); renderResult(); renderProd(); renderList(); renderDone();
-  setBtn("L-btn-prod","En producción",ofStatus("prod").length); setBtn("L-btn-done","Terminados",ofStatus("done").length);
+  setBtn("L-btn-prod","En producción",NP); setBtn("L-btn-done","Terminados",ND);
 }
 
 /* ---------- Eventos ---------- */
@@ -1162,7 +1286,7 @@ document.getElementById("L-rstall").onclick=function(){
   ask("¿Dejar todos los temas como pendientes? Conserva tus ediciones.",function(){ S.status={}; S.times={}; S.last=null; S.cat=null; save(); render(); });
 };
 document.getElementById("L-rstideas").onclick=function(){
-  ask("¿Volver a los 140 temas originales? Se borran tus ediciones y todos los estados.",function(){ S.ideas=null; S.status={}; S.times={}; S.last=null; S.cat=null; editing=null; save(); render(); });
+  ask("¿Volver a la lista original de temas? Se borran tus ediciones y todos los estados.",function(){ S.ideas=null; S.status={}; S.times={}; S.last=null; S.cat=null; editing=null; save(); render(); });
 };
 var tpl=document.getElementById("L-tpl"); tpl.value=S.tpl||DEFTPL;
 tpl.oninput=function(){ S.tpl=tpl.value; save(); };
