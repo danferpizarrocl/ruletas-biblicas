@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ruletas bíblicas</title>
+<title>Ruleta de videos</title>
 <meta name="theme-color" content="#5b2a86">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -103,6 +103,20 @@ details summary{cursor:pointer;font-weight:600}
 .home-btn:active{transform:scale(.99)}
 .backrow{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .fbwrap{margin-top:16px}
+.trat{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border:1px dashed var(--line);border-radius:8px}
+.trat-txt{font-size:14px;font-variant-numeric:tabular-nums}
+.trat .btn{width:fit-content}
+.legbox{border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.legbox summary{font-weight:600}
+.legbox .legend{margin-top:10px}
+.twobtn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.twobtn .btn{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;padding:10px 8px;border-width:2px}
+.twobtn svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bprod{border-color:var(--prod);color:var(--prod)} .bdone{border-color:var(--ok);color:var(--ok)}
+#win{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:15}
+.win-box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:380px;width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.win-btns{display:flex;flex-direction:column;gap:8px;width:100%}
+.win-btns .btn{padding:12px;font-weight:600}
 .home-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .home-foot .ver{font-size:13px;color:var(--muted)}
 .bk textarea{min-height:140px}
@@ -133,10 +147,10 @@ details summary{cursor:pointer;font-weight:600}
 </main>
 
 <main id="v-shorts" hidden>
-  <div class="backrow"><button class="btn" type="button" data-go="home">← Inicio</button><button class="btn" type="button" id="btn-done" data-go="shorts-done">Terminados</button></div>
+  <div class="backrow"><button class="btn" type="button" data-go="home">← Inicio</button></div>
 
   <header>
-    <h1>Ruleta de Shorts bíblicos</h1>
+    <h1>Ruleta de Shorts</h1>
     <p class="sub">Gira, haz ese Short y márcalo como terminado.</p>
   </header>
 
@@ -149,7 +163,8 @@ details summary{cursor:pointer;font-weight:600}
     </div>
     <button class="spin" id="spin">Girar</button>
     <button class="btn" id="back" type="button" hidden>← Volver a temas</button>
-    <ul class="legend" id="legend"></ul>
+    <details class="legbox" id="legbox"><summary id="legsum">Ver temas</summary><ul class="legend" id="legend"></ul></details>
+    <div class="twobtn"><button class="btn bprod" type="button" id="btn-prod" data-go="shorts-prod"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h12l-2 4 2 4H5"/></svg>En producción</button><button class="btn bdone" type="button" id="btn-done" data-go="shorts-done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Terminados</button></div>
     <p class="note" id="pend-note"></p>
   </section>
 
@@ -158,10 +173,6 @@ details summary{cursor:pointer;font-weight:600}
     <div id="result" style="display:flex;flex-direction:column;gap:10px"><span class="sub">Todavía no has girado.</span></div>
   </section>
 
-  <section class="card" aria-labelledby="h-prod">
-    <h2 id="h-prod"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h12l-2 4 2 4H5"/></svg>En producción</h2>
-    <ul id="prod"></ul>
-  </section>
 
   <section class="card" aria-labelledby="h-img">
     <h2 id="h-img"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/></svg>Imágenes por Short</h2>
@@ -212,15 +223,15 @@ details summary{cursor:pointer;font-weight:600}
       <button class="btn danger" id="rstall">Resetear todo</button>
       <button class="btn danger" id="rstideas">Restaurar la lista base</button>
     </div>
-    <p class="note">"Resetear todo" deja todos como pendientes y conserva tus ideas y tus cantidades de imágenes. "Restaurar" vuelve a la lista base (59 ideas: las de Jesús más el #4 ya terminado) y borra estados y cantidades. Todo se guarda solo en este navegador.</p>
+    <p class="note">"Resetear todo" deja todos como pendientes y conserva tus ideas y tus cantidades de imágenes. "Restaurar" vuelve a la lista base (las 59 ideas originales más los 50 propuestos) y borra estados, tratamientos y cantidades. Todo se guarda solo en este navegador.</p>
   </section>
 </main>
 
 <main id="v-long" hidden>
-  <div class="backrow"><button class="btn" type="button" data-go="home">← Inicio</button><button class="btn" type="button" id="L-btn-done" data-go="long-done">Terminados</button></div>
+  <div class="backrow"><button class="btn" type="button" data-go="home">← Inicio</button></div>
 
   <header>
-    <h1>Ruleta de videos largos bíblicos</h1>
+    <h1>Ruleta de videos largos</h1>
     <p class="sub">Gira la categoría, gira el tema y haz ese video.</p>
   </header>
 
@@ -233,7 +244,8 @@ details summary{cursor:pointer;font-weight:600}
     </div>
     <button class="spin" id="L-spin">Girar</button>
     <button class="btn" id="L-back" type="button" hidden>← Volver a categorías</button>
-    <ul class="legend" id="L-legend"></ul>
+    <details class="legbox" id="L-legbox"><summary id="L-legsum">Ver categorías</summary><ul class="legend" id="L-legend"></ul></details>
+    <div class="twobtn"><button class="btn bprod" type="button" id="L-btn-prod" data-go="long-prod"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h12l-2 4 2 4H5"/></svg>En producción</button><button class="btn bdone" type="button" id="L-btn-done" data-go="long-done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Terminados</button></div>
     <p class="note" id="L-pend-note"></p>
   </section>
 
@@ -242,10 +254,6 @@ details summary{cursor:pointer;font-weight:600}
     <div id="L-result" style="display:flex;flex-direction:column;gap:10px"><span class="sub">Todavía no has girado.</span></div>
   </section>
 
-  <section class="card" aria-labelledby="L-h-prod">
-    <h2 id="L-h-prod"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h12l-2 4 2 4H5"/></svg>En producción</h2>
-    <ul id="L-prod"></ul>
-  </section>
 
   <section class="card" aria-labelledby="L-h-list">
     <h2 id="L-h-list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>Pendientes</h2>
@@ -273,6 +281,15 @@ details summary{cursor:pointer;font-weight:600}
   </section>
 </main>
 
+<main id="v-shorts-prod" hidden>
+  <div class="backrow"><button class="btn" type="button" data-go="shorts">← Volver a la ruleta</button></div>
+  <header><h1>Shorts en producción</h1></header>
+  <section class="card" aria-labelledby="h-prod">
+    <h2 id="h-prod"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h12l-2 4 2 4H5"/></svg>En producción</h2>
+    <ul id="prod"></ul>
+  </section>
+</main>
+
 <main id="v-shorts-done" hidden>
   <div class="backrow"><button class="btn" type="button" data-go="shorts">← Volver a la ruleta</button></div>
   <header><h1>Shorts terminados</h1></header>
@@ -280,6 +297,15 @@ details summary{cursor:pointer;font-weight:600}
     <h2 id="h-done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Terminados</h2>
     <p class="note" id="donesum"></p>
     <ul id="done"></ul>
+  </section>
+</main>
+
+<main id="v-long-prod" hidden>
+  <div class="backrow"><button class="btn" type="button" data-go="long">← Volver a la ruleta</button></div>
+  <header><h1>Videos largos en producción</h1></header>
+  <section class="card" aria-labelledby="L-h-prod">
+    <h2 id="L-h-prod"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h12l-2 4 2 4H5"/></svg>En producción</h2>
+    <ul id="L-prod"></ul>
   </section>
 </main>
 
@@ -326,6 +352,14 @@ details summary{cursor:pointer;font-weight:600}
   </section>
 </main>
 
+<div id="win" hidden role="dialog" aria-modal="true" aria-labelledby="win-t">
+  <div class="win-box">
+    <p class="note">Salió en la ruleta · ya pasó a En producción</p>
+    <span class="tag" id="win-tag"></span>
+    <div class="big" id="win-t"></div>
+    <div class="win-btns"><button class="btn main" type="button" id="win-again">Girar nuevamente</button><button class="btn" type="button" id="win-home" data-go="home">Volver al inicio</button></div>
+  </div>
+</div>
 <div id="toast" hidden role="status"></div>
 <div id="ov" hidden role="dialog" aria-modal="true" aria-labelledby="ovmsg">
   <div>
@@ -335,7 +369,17 @@ details summary{cursor:pointer;font-weight:600}
 </div>
 
 <script>
-/* ===== Ruleta de Shorts (sin cambios) ===== */
+/* ===== Comunes: cuadro del ganador y botones con contador ===== */
+function setBtn(id,label,n){ var b=document.getElementById(id), s=b.querySelector("svg"); b.textContent=""; if(s) b.appendChild(s); b.appendChild(document.createTextNode(label+" ("+n+")")); }
+window.showWin=function(o){
+  var w=document.getElementById("win"), tg=document.getElementById("win-tag");
+  tg.textContent=o.tag; tg.style.background=o.color; document.getElementById("win-t").textContent=o.title;
+  var a=document.getElementById("win-again"); a.textContent=o.again;
+  a.onclick=function(){ w.hidden=true; setTimeout(o.onAgain,150); };
+  document.getElementById("win-home").onclick=function(){ w.hidden=true; };
+  w.hidden=false; a.focus();
+};
+/* ===== Ruleta de Shorts ===== */
 (function(){
 var FORMATS = {
   A:{name:"Historia bíblica",hex:"#8a3b2a"},
@@ -417,12 +461,31 @@ var TEMAS = [
   {id:4,name:"Encuentros con Jesús",hex:"#7a4a8a"},
   {id:5,name:"Pasión y cruz",hex:"#8a3b2a"},
   {id:6,name:"Resurrección y después",hex:"#2f7a74"},
-  {id:7,name:"Otros temas",hex:"#6e5634"}
+  {id:7,name:"Otros temas",hex:"#6e5634"},
+  {id:8,name:"¿Qué haría Jesús?",hex:"#3a6ea5"},
+  {id:9,name:"¿Sabías que…?",hex:"#8a4f6e"},
+  {id:10,name:"Consuelo y reflexión",hex:"#4f7a4a"}
 ];
 var TEMA_BASE = {};
 [[1,[1,12,22,23,24,25,33]],[2,[2,3,5,6,7,8,9,10,11,17,18,19,20,21,31,32,35,45]],[3,[15,26,29,30,34,44,50,51]],
  [4,[13,27,28,36,37,48,49]],[5,[14,16,38,39,40,43,46,47,52,53,54]],[6,[41,42,55,56,57,58,59]],[7,[4]]
 ].forEach(function(g){ g[1].forEach(function(n){ TEMA_BASE[n]=g[0]; }); });
+
+/* Nuevos propuestos P1-P50 (versión 0.1): [formato, tema, título]. Se suman una sola vez, desde el número más alto que ya exista. */
+var NEWP = [["B", 8, "¿Qué haría Jesús en un hospital lleno de gente sin esperanza?"], ["B", 8, "¿Qué haría Jesús si un niño se burla de otro en el colegio?"], ["B", 8, "¿Qué haría Jesús en una pelea familiar por una herencia?"], ["B", 8, "¿Qué haría Jesús en un mercado donde cobran de más a los pobres?"], ["B", 8, "¿Qué haría Jesús ante alguien que pide perdón después de años de rencor?"], ["B", 8, "¿Qué haría Jesús en el funeral de un niño?"], ["B", 8, "¿Qué haría Jesús con un vecino que nunca lo saluda?"], ["B", 8, "¿Qué haría Jesús en una mina, junto a los trabajadores?"], ["B", 8, "¿Qué haría Jesús con alguien que solo quiere que lo vean?"], ["B", 8, "¿Qué haría Jesús en una cárcel?"], ["B", 8, "¿Qué haría Jesús ante un padre que acaba de perder su trabajo?"], ["B", 8, "¿Qué haría Jesús en una fiesta donde nadie quiere sentarse con los que están solos?"], ["B", 8, "¿Qué haría Jesús con un político que miente a su pueblo?"], ["B", 8, "¿Qué haría Jesús en las redes sociales, donde todos juzgan?"], ["B", 8, "¿Qué haría Jesús con un empresario que explota a sus trabajadores?"], ["B", 8, "¿Qué haría Jesús con alguien que dejó de creer en Dios?"], ["B", 8, "¿Qué haría Jesús ante un enfermo de cáncer que pregunta «¿por qué yo?»?"], ["B", 8, "¿Qué haría Jesús en un aeropuerto lleno de extraños?"], ["C", 3, "El tesoro escondido en el campo"], ["C", 3, "La perla de gran valor"], ["C", 3, "La red llena de peces"], ["C", 3, "El grano de mostaza"], ["C", 3, "La levadura en la masa"], ["C", 3, "El rico insensato"], ["C", 3, "El siervo que no perdonó"], ["C", 3, "Los trabajadores de la viña"], ["C", 3, "La fiesta de bodas del rey"], ["C", 3, "Las diez vírgenes y el aceite"], ["C", 3, "Los dos hijos y la viña"], ["C", 3, "El administrador astuto"], ["C", 3, "El fariseo y el publicano que oraban"], ["C", 3, "El rico y Lázaro"], ["C", 3, "El juez injusto y la viuda insistente"], ["C", 3, "El amigo que pide pan a medianoche"], ["C", 3, "Los dos deudores"], ["C", 3, "El constructor sensato y el insensato"], ["D", 9, "¿Sabías que Jesús comparó a sus seguidores con la sal de la tierra?"], ["D", 9, "¿Sabías que Jesús llamaba a Dios «Abba», papá?"], ["D", 9, "¿Sabías qué significa la palabra «Mesías»?"], ["D", 9, "¿Sabías qué eran las filacterias que usaban los fariseos?"], ["D", 9, "¿Sabías qué comían los discípulos cuando caminaban por los campos?"], ["D", 9, "¿Sabías qué era el Sanedrín y qué poder tenía?"], ["D", 9, "¿Sabías qué pájaros menciona Jesús cuando habla de la providencia?"], ["D", 9, "¿Sabías por qué Jesús comía con pecadores?"], ["E", 10, "¿Qué te dice la Biblia cuando nadie te entiende?"], ["E", 10, "¿Qué te dice Jesús cuando fallas?"], ["E", 10, "¿Qué te dice la Biblia cuando estás de duelo?"], ["E", 10, "¿Qué te dice la Biblia cuando tienes miedo al futuro?"], ["E", 10, "¿Qué enseña la Biblia sobre la gratitud en tiempos difíciles?"], ["E", 10, "¿Qué te dice la Biblia cuando sientes que no vales nada?"]];
+var PROD_SEED=[9,25,36,37,49,59];
+var VOCES=["Carmelo","Gabo","Jhenny"], CIERRES=["pregunta","oración","desafío"], ENCUADRES=["plano cerrado","plano abierto","escena de conjunto"];
+function mergeP50(s){
+  if(!s.prod6){ s.status=s.status||{}; s.times=s.times||{}; PROD_SEED.forEach(function(n){ if((s.status[n]||"pend")==="pend"){ s.status[n]="prod"; s.times[n]={a:Date.now()}; } }); s.prod6=true; }
+  if(s.mergeP50) return;
+  if(!s.ideas) s.ideas=DEFAULTS.map(function(x){ return {n:x.n,f:x.f,t:x.t}; });
+  var mx=0, titles={};
+  s.ideas.forEach(function(x){ if(x.n>mx) mx=x.n; titles[x.t]=1; });
+  ["status","images","times"].forEach(function(k){ Object.keys(s[k]||{}).forEach(function(n){ if(+n>mx) mx=+n; }); });
+  NEWP.forEach(function(x){ if(titles[x[2]]) return; mx++; s.ideas.push({n:mx,f:x[0],tm:x[1],t:x[2]}); });
+  s.mergeP50=true;
+  try{ localStorage.setItem(KEY,JSON.stringify(s)); }catch(e){}
+}
 
 var DEFTPL = [
  "Short religioso #{numero} — {titulo}",
@@ -453,6 +516,8 @@ function load(){
   mergeDone3(s);
   mergeDone4(s);
   mergeDone5(s);
+  s.trat=s.trat||{};
+  mergeP50(s);
   return s;
 }
 /* Una sola vez: pasa #14, #17, #26, #29 y #58 (lote de 5 Shorts) a Terminados. No quita ninguna otra idea. */
@@ -558,7 +623,9 @@ function whenText(p){ var t=S.times[p.n]; if(!t) return ""; var s=""; if(t.a) s+
 function nameOf(p){ return "Short religioso #"+p.n+" — "+p.t; }
 function fillTpl(p){
   var m={numero:p.n,titulo:p.t,formato:(FORMATS[p.f]||{name:""}).name,imagenes:imgs(p.n),duracion:S.dur,clip:S.clip};
-  var s=S.tpl||DEFTPL; for(var k in m){ s=s.split("{"+k+"}").join(String(m[k])); } return s;
+  var s=S.tpl||DEFTPL; for(var k in m){ s=s.split("{"+k+"}").join(String(m[k])); }
+  var tr=S.trat[p.n]; if(tr) s+="\n\nTratamiento sorteado: voz "+tr.v+", cierre con "+tr.c+", encuadre en "+tr.e+". Estilo visual siempre realista.";
+  return s;
 }
 function toast(msg){
   var t=document.getElementById("toast"); t.textContent=msg; t.hidden=false;
@@ -609,7 +676,8 @@ function spin(){
   var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function end(){
     spinning=false; rot=0; document.getElementById("back").disabled=false;
-    if(stage2){ S.last=pick.id; S.status[pick.id]="prod"; S.times[pick.id]={a:Date.now()}; save(); render(); toast("Short #"+pick.id+" a producción"); }
+    if(stage2){ S.last=pick.id; S.status[pick.id]="prod"; S.times[pick.id]={a:Date.now()}; save(); render(); var wp=byN(pick.id), tt=temaObj(tema(wp)), more=S.tcat!=null;
+      showWin({tag:"#"+wp.n+" · "+tt.name,color:tt.hex,title:"Short #"+wp.n+" — "+wp.t,again:more?"Girar nuevamente":"Volver a temas",onAgain:function(){ if(more) spin(); }}); }
     else { S.tcat=pick.id; save(); render(); toast(temaObj(pick.id).name); }
   }
   if(reduce){ rot=start+delta; draw(); end(); return; }
@@ -638,6 +706,25 @@ function stepper(p){
   if(S.images[p.n]!=null){ w.appendChild(btn("Auto ("+auto()+")","sm",function(){ delete S.images[p.n]; save(); render(); })); }
   return w;
 }
+function pickOf(a){ return a[Math.floor(Math.random()*a.length)]; }
+function tratText(t){ return "Voz: "+t.v+" · Cierre: "+t.c+" · Encuadre: "+t.e; }
+function tratBlock(p){
+  var w=el("div","trat"), t=S.trat[p.n];
+  var lab=el("div","trat-txt",t?tratText(t):"Tratamiento sin girar");
+  w.appendChild(lab);
+  var b=btn(t?"Volver a girar tratamiento":"Girar tratamiento","sm"+(t?"":" main"),function(){
+    if(b.disabled) return; b.disabled=true; var k=0;
+    var iv=setInterval(function(){
+      lab.textContent=tratText({v:pickOf(VOCES),c:pickOf(CIERRES),e:pickOf(ENCUADRES)}); k++;
+      if(k>=12){
+        clearInterval(iv); var nt, key, prev=S.lastTrat||"";
+        do{ nt={v:pickOf(VOCES),c:pickOf(CIERRES),e:pickOf(ENCUADRES)}; key=nt.v+"|"+nt.c+"|"+nt.e; }while(key===prev);
+        S.trat[p.n]=nt; S.lastTrat=key; save(); render(); toast("Tratamiento listo");
+      }
+    },75);
+  });
+  w.appendChild(b); return w;
+}
 function acts(p){
   var st=S.status[p.n]||"pend", a=el("div","acts");
   a.appendChild(btn("Copiar nombre","sm",function(){ copyText(nameOf(p)); }));
@@ -660,7 +747,7 @@ function renderResult(){
   if(!p){ box.appendChild(el("span","sub","Todavía no has girado.")); return; }
   box.appendChild(tagFor(p)); box.appendChild(el("div","big","Short #"+p.n+" — "+p.t));
   var wh=whenText(p); if(wh) box.appendChild(el("div","when",wh));
-  box.appendChild(stepper(p)); box.appendChild(acts(p));
+  box.appendChild(stepper(p)); if((S.status[p.n]||"pend")!=="done") box.appendChild(tratBlock(p)); box.appendChild(acts(p));
 }
 function renderProd(){
   var ul=document.getElementById("prod"); ul.innerHTML=""; var L=ofStatus("prod");
@@ -670,7 +757,7 @@ function renderProd(){
     var d=el("span","dot"); d.style.background="var(--prod)";
     top.appendChild(d); top.appendChild(el("span","t b","Short #"+p.n+" — "+p.t));
     li.appendChild(top); var wh=whenText(p); if(wh) li.appendChild(el("div","when",wh));
-    li.appendChild(stepper(p)); li.appendChild(acts(p)); ul.appendChild(li);
+    li.appendChild(stepper(p)); li.appendChild(tratBlock(p)); li.appendChild(acts(p)); ul.appendChild(li);
   });
 }
 function renderChips(){
@@ -752,7 +839,7 @@ function renderStage(){
     : "Paso 1 · Temas ("+items.length+" con Shorts)";
   var sp=document.getElementById("spin"); sp.textContent=two?"Girar Short":"Girar tema"; sp.disabled=spinning||items.length===0;
   document.getElementById("back").hidden=!two;
-  var lg=document.getElementById("legend"); lg.innerHTML=""; lg.hidden=two;
+  var lg=document.getElementById("legend"); lg.innerHTML=""; document.getElementById("legbox").hidden=two; document.getElementById("legsum").textContent="Ver temas ("+TEMAS.length+")";
   if(!two){
     TEMAS.forEach(function(t){
       var n=pendT(t.id).length, li=el("li",n?"":"empty"), d=el("span","dot"); d.style.background=t.hex;
@@ -766,7 +853,7 @@ function render(){
   if(S.tcat!=null && pendT(S.tcat).length===0){ S.tcat=null; save(); }
   var P=ofStatus("pend").length;
   renderStage();
-  document.getElementById("btn-done").textContent="Terminados ("+ofStatus("done").length+")";
+  setBtn("btn-prod","En producción",ofStatus("prod").length); setBtn("btn-done","Terminados",ofStatus("done").length);
   document.getElementById("pend-note").textContent=P+" pendientes en la ruleta · "+ofStatus("prod").length+" en producción · "+ofStatus("done").length+" terminados";
   draw(); renderResult(); renderProd(); renderList(); renderDone(); renderStats();
 }
@@ -787,10 +874,10 @@ document.getElementById("addbtn").onclick=function(){
   arr.push({n:mx+1,f:nf.value,t:v,tm:+ntm.value}); inp.value=""; save(); render();
 };
 document.getElementById("rstall").onclick=function(){
-  ask("¿Dejar todos los Shorts como pendientes? Conserva tus ideas y tus cantidades de imágenes.",function(){ S.status={}; S.times={}; S.last=null; S.tcat=null; save(); render(); });
+  ask("¿Dejar todos los Shorts como pendientes? Conserva tus ideas y tus cantidades de imágenes.",function(){ S.status={}; S.times={}; S.last=null; S.tcat=null; S.trat={}; save(); render(); });
 };
 document.getElementById("rstideas").onclick=function(){
-  ask("¿Volver a la lista base? Se borran las ideas que agregaste o editaste, los estados y las cantidades de imágenes.",function(){ S.ideas=null; S.status={}; S.times={}; S.images={}; S.last=null; S.tcat=null; editing=null; save(); render(); });
+  ask("¿Volver a la lista base? Se borran las ideas que agregaste o editaste, los estados y las cantidades de imágenes.",function(){ S.ideas=null; S.status={}; S.times={}; S.images={}; S.last=null; S.tcat=null; S.trat={}; S.mergeP50=false; mergeP50(S); editing=null; save(); render(); });
 };
 var tpl=document.getElementById("tpl"); tpl.value=S.tpl||DEFTPL;
 tpl.oninput=function(){ S.tpl=tpl.value; save(); };
@@ -924,7 +1011,8 @@ function spin(){
   var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function end(){
     spinning=false; rot=0; document.getElementById("L-back").disabled=false;
-    if(stage2){ S.last=pick.id; S.status[pick.id]="prod"; S.times[pick.id]={a:Date.now()}; save(); render(); toast("Tema #"+pick.id+" a producción"); }
+    if(stage2){ S.last=pick.id; S.status[pick.id]="prod"; S.times[pick.id]={a:Date.now()}; save(); render(); var wp=byN(pick.id), cc=cat(wp.c), more=S.cat!=null;
+      showWin({tag:"#"+wp.n+" · "+cc.name,color:cc.hex,title:"Video #"+wp.n+" — "+wp.t,again:more?"Girar nuevamente":"Volver a categorías",onAgain:function(){ if(more) spin(); }}); }
     else { S.cat=pick.id; save(); render(); toast(cat(pick.id).name); }
   }
   if(reduce){ rot=start+delta; draw(); setTimeout(end,300); return; }
@@ -976,7 +1064,7 @@ function renderWheel(){
   sp.disabled=spinning||items.length===0;
   document.getElementById("L-back").hidden=!two;
   var lg=document.getElementById("L-legend"); lg.innerHTML="";
-  lg.hidden=two;
+  document.getElementById("L-legbox").hidden=two; document.getElementById("L-legsum").textContent="Ver categorías ("+CATS.length+")";
   if(!two){
     CATS.forEach(function(c){
       var n=pendIn(c.id).length, li=el("li",n?"":"empty"), d=el("span","dot"); d.style.background=c.hex;
@@ -1064,7 +1152,7 @@ function render(){
   if(S.cat!=null && pendIn(S.cat).length===0){ S.cat=null; save(); }
   document.getElementById("L-pend-note").textContent=ofStatus("pend").length+" pendientes · "+ofStatus("prod").length+" en producción · "+ofStatus("done").length+" terminados";
   renderWheel(); renderResult(); renderProd(); renderList(); renderDone();
-  document.getElementById("L-btn-done").textContent="Terminados ("+ofStatus("done").length+")";
+  setBtn("L-btn-prod","En producción",ofStatus("prod").length); setBtn("L-btn-done","Terminados",ofStatus("done").length);
 }
 
 /* ---------- Eventos ---------- */
@@ -1099,7 +1187,7 @@ window.LongPend=function(){ return ofStatus("pend").length; };
   document.getElementById("bk-imp").onclick=function(){
     var err=document.getElementById("bk-err"), d=null; err.hidden=true;
     try{ d=JSON.parse(document.getElementById("bk-in").value.trim()); }catch(e){}
-    if(!d||d.app!=="ruletas-biblicas"||!("shorts" in d)){ err.textContent="Ese texto no es un respaldo de Ruletas bíblicas. Cópialo de nuevo con «Copiar datos»."; err.hidden=false; return; }
+    if(!d||d.app!=="ruletas-biblicas"||!("shorts" in d)){ err.textContent="Ese texto no es un respaldo de esta app. Cópialo de nuevo con «Copiar datos»."; err.hidden=false; return; }
     var o=document.getElementById("ov"); document.getElementById("ovmsg").textContent="¿Reemplazar todo el progreso de este dispositivo con el respaldo pegado?"; o.hidden=false;
     document.getElementById("ovno").onclick=function(){ o.hidden=true; };
     document.getElementById("ovyes").onclick=function(){
@@ -1114,7 +1202,7 @@ window.LongPend=function(){ return ofStatus("pend").length; };
 })();
 
 (function(){
-  var V={home:"v-home",shorts:"v-shorts",long:"v-long","shorts-done":"v-shorts-done","long-done":"v-long-done",backup:"v-backup"};
+  var V={home:"v-home",shorts:"v-shorts",long:"v-long","shorts-prod":"v-shorts-prod","long-prod":"v-long-prod","shorts-done":"v-shorts-done","long-done":"v-long-done",backup:"v-backup"};
   function counts(){
     try{ document.getElementById("cnt-shorts").textContent=window.ShortsPend()+" pendientes en la ruleta"; }catch(e){}
     try{ document.getElementById("cnt-long").textContent=window.LongPend()+" temas pendientes"; }catch(e){}

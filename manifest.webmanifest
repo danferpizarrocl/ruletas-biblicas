@@ -1,6 +1,6 @@
 {
-  "name": "Ruletas bíblicas",
-  "short_name": "Ruletas",
+  "name": "Ruleta de videos",
+  "short_name": "Ruleta de videos",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
