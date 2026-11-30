@@ -415,7 +415,7 @@ main{padding-bottom:130px}
     <p class="note">Salió en la ruleta · ya pasó a En producción</p>
     <span class="tag" id="win-tag"></span>
     <div class="big" id="win-t"></div>
-    <div class="win-btns"><button class="btn main" type="button" id="win-again">Girar nuevamente</button><button class="btn wback" type="button" id="win-back">← Volver</button><button class="btn" type="button" id="win-home" data-go="home">Volver al inicio</button></div>
+    <div class="win-btns"><button class="btn main" type="button" id="win-again">Girar nuevamente</button><button class="btn wback" type="button" id="win-back">← Volver</button><button class="btn" type="button" id="win-undo">↺ Devolver a la lista</button><button class="btn" type="button" id="win-home" data-go="home">Volver al inicio</button></div>
   </div>
 </div>
 <button id="gearbtn" type="button" aria-label="Configuración" data-go="config"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -449,11 +449,13 @@ window.showWin=function(o){
   var a=document.getElementById("win-again"); a.textContent=o.again;
   a.onclick=function(){ w.hidden=true; setTimeout(o.onAgain,150); };
   var bk=document.getElementById("win-back"); bk.hidden=!o.back; if(o.back){ bk.textContent=o.back; bk.onclick=function(){ w.hidden=true; document.getElementById(o.backId).click(); }; }
+  var ud=document.getElementById("win-undo"); ud.hidden=!o.onUndo; ud.onclick=function(){ w.hidden=true; if(o.onUndo) o.onUndo(); };
   document.getElementById("win-home").onclick=function(){ w.hidden=true; };
   w.hidden=false; a.focus();
 };
 /* ===== Cambios sin respaldar: suma 1 por cada cambio de estado o de lista ===== */
 window.EXP_LIMIT=5; try{ var _l=+localStorage.getItem("rv-exp-limit"); if(_l>=1&&_l<=50) window.EXP_LIMIT=_l; }catch(e){}
+window.unbump=function(){ try{ var n=+(localStorage.getItem("rv-unsaved")||0); localStorage.setItem("rv-unsaved",String(Math.max(0,n-1))); }catch(e){} if(window.updExport) window.updExport(); };
 window.bump=function(){ var n=0; try{ n=+(localStorage.getItem("rv-unsaved")||0); localStorage.setItem("rv-unsaved",String(n+1)); }catch(e){} if(window.updExport) window.updExport(); };
 /* ===== Series: texto común del prompt ===== */
 window.serBlock=function(name,i,caps){
@@ -733,6 +735,7 @@ function ofStatus(st){ return ideas().filter(function(x){ return (S.status[x.n]|
 function auto(){ return S.imgfix?S.imgfix:Math.max(1,Math.ceil(S.dur/S.clip)); }
 function imgs(n){ return S.images[n]!=null?S.images[n]:auto(); }
 function setImgs(n,v){ S.images[n]=Math.max(1,Math.min(99,v)); save(); render(); }
+function undoPick(k,pl){ delete S.status[k]; delete S.times[k]; S.last=pl; window.unbump(); save(); render(); toast("Devuelto a la lista"); }
 function setStatus(n,st){
   window.bump();
   if(st==="pend"){ delete S.status[n]; delete S.times[n]; }
@@ -799,10 +802,10 @@ function spin(){
   var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function end(){
     spinning=false; rot=0; document.getElementById("back").disabled=false;
-    if(stage2 && S.tcat==="S"){ var sv=serObj(pick.id), ci=serNext(sv), key=serKey(sv.id,ci); S.last=key; S.status[key]="prod"; S.times[key]={a:Date.now()}; window.bump(); save(); render(); var smore=S.tcat!=null;
-      showWin({tag:"★ Serie · "+sv.name,color:"#26215c",title:"Capítulo "+(ci+1)+" de "+sv.caps.length+" — "+sv.caps[ci],again:smore?"Girar nuevamente":"Volver a temas",back:smore?"← Volver a temas":null,backId:"back",onAgain:function(){ if(smore) spin(); }}); }
-    else if(stage2){ S.last=pick.id; S.status[pick.id]="prod"; S.times[pick.id]={a:Date.now()}; window.bump(); save(); render(); var wp=byN(pick.id), tt=temaObj(tema(wp)), more=S.tcat!=null;
-      showWin({tag:"#"+wp.n+" · "+tt.name,color:tt.hex,title:"Short #"+wp.n+" — "+wp.t,again:more?"Girar nuevamente":"Volver a temas",back:more?"← Volver a temas":null,backId:"back",onAgain:function(){ if(more) spin(); }}); }
+    if(stage2 && S.tcat==="S"){ var sv=serObj(pick.id), ci=serNext(sv), key=serKey(sv.id,ci); var pl=S.last; S.last=key; S.status[key]="prod"; S.times[key]={a:Date.now()}; window.bump(); save(); render(); var smore=S.tcat!=null;
+      showWin({tag:"★ Serie · "+sv.name,color:"#26215c",title:"Capítulo "+(ci+1)+" de "+sv.caps.length+" — "+sv.caps[ci],again:smore?"Girar nuevamente":"Volver a temas",back:smore?"← Volver a temas":null,backId:"back",onAgain:function(){ if(smore) spin(); },onUndo:function(){ undoPick(key,pl); }}); }
+    else if(stage2){ var pl=S.last; S.last=pick.id; S.status[pick.id]="prod"; S.times[pick.id]={a:Date.now()}; window.bump(); save(); render(); var wp=byN(pick.id), tt=temaObj(tema(wp)), more=S.tcat!=null;
+      showWin({tag:"#"+wp.n+" · "+tt.name,color:tt.hex,title:"Short #"+wp.n+" — "+wp.t,again:more?"Girar nuevamente":"Volver a temas",back:more?"← Volver a temas":null,backId:"back",onAgain:function(){ if(more) spin(); },onUndo:function(){ undoPick(pick.id,pl); }}); }
     else { S.tcat=pick.id; save(); render(); toast(pick.id==="S"?"★ Series":temaObj(pick.id).name); }
   }
   if(reduce){ rot=start+delta; draw(); end(); return; }
@@ -1122,6 +1125,7 @@ function cat(id){ for(var i=0;i<CATS.length;i++){ if(CATS[i].id===id) return CAT
 function ofStatus(st){ return ideas().filter(function(x){ return (S.status[x.n]||"pend")===st; }); }
 function pendIn(c){ return ofStatus("pend").filter(function(x){ return x.c===c; }); }
 function activeCats(){ return CATS.filter(function(c){ return pendIn(c.id).length>0; }); }
+function undoPick(k,pl){ delete S.status[k]; delete S.times[k]; S.last=pl; window.unbump(); save(); render(); toast("Devuelto a la lista"); }
 function setStatus(n,st){
   window.bump();
   if(st==="pend"){ delete S.status[n]; delete S.times[n]; }
@@ -1196,10 +1200,10 @@ function spin(){
   var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function end(){
     spinning=false; rot=0; document.getElementById("L-back").disabled=false;
-    if(stage2 && S.cat==="S"){ var sv=serObj(pick.id), ci=serNext(sv), key=serKey(sv.id,ci); S.last=key; S.status[key]="prod"; S.times[key]={a:Date.now()}; window.bump(); save(); render(); var smore=S.cat!=null;
-      showWin({tag:"★ Serie · "+sv.name,color:"#26215c",title:"Capítulo "+(ci+1)+" de "+sv.caps.length+" — "+sv.caps[ci],again:smore?"Girar nuevamente":"Volver a categorías",back:smore?"← Volver a categorías":null,backId:"L-back",onAgain:function(){ if(smore) spin(); }}); }
-    else if(stage2){ S.last=pick.id; S.status[pick.id]="prod"; S.times[pick.id]={a:Date.now()}; window.bump(); save(); render(); var wp=byN(pick.id), cc=cat(wp.c), more=S.cat!=null;
-      showWin({tag:"#"+wp.n+" · "+cc.name,color:cc.hex,title:"Video #"+wp.n+" — "+wp.t,again:more?"Girar nuevamente":"Volver a categorías",back:more?"← Volver a categorías":null,backId:"L-back",onAgain:function(){ if(more) spin(); }}); }
+    if(stage2 && S.cat==="S"){ var sv=serObj(pick.id), ci=serNext(sv), key=serKey(sv.id,ci); var pl=S.last; S.last=key; S.status[key]="prod"; S.times[key]={a:Date.now()}; window.bump(); save(); render(); var smore=S.cat!=null;
+      showWin({tag:"★ Serie · "+sv.name,color:"#26215c",title:"Capítulo "+(ci+1)+" de "+sv.caps.length+" — "+sv.caps[ci],again:smore?"Girar nuevamente":"Volver a categorías",back:smore?"← Volver a categorías":null,backId:"L-back",onAgain:function(){ if(smore) spin(); },onUndo:function(){ undoPick(key,pl); }}); }
+    else if(stage2){ var pl=S.last; S.last=pick.id; S.status[pick.id]="prod"; S.times[pick.id]={a:Date.now()}; window.bump(); save(); render(); var wp=byN(pick.id), cc=cat(wp.c), more=S.cat!=null;
+      showWin({tag:"#"+wp.n+" · "+cc.name,color:cc.hex,title:"Video #"+wp.n+" — "+wp.t,again:more?"Girar nuevamente":"Volver a categorías",back:more?"← Volver a categorías":null,backId:"L-back",onAgain:function(){ if(more) spin(); },onUndo:function(){ undoPick(pick.id,pl); }}); }
     else { S.cat=pick.id; save(); render(); toast(pick.id==="S"?"★ Series":cat(pick.id).name); }
   }
   if(reduce){ rot=start+delta; draw(); setTimeout(end,300); return; }

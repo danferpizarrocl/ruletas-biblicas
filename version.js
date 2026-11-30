@@ -1,2 +1,2 @@
 /* Única fuente de la versión: súbela en cada cambio. La usan la pantalla de inicio y el caché (sw.js). */
-var APP_VERSION = "0.8";
+var APP_VERSION = "0.9";
