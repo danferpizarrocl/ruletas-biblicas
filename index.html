@@ -130,6 +130,7 @@ details summary{cursor:pointer;font-weight:600}
 .win-box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:380px;width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
 .win-btns{display:flex;flex-direction:column;gap:8px;width:100%}
 .win-btns .btn{padding:12px;font-weight:600}
+.win-btns .wback{border-color:var(--accent);color:var(--accent)}
 .home-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}
 header{padding-right:100px}
 main{padding-bottom:130px}
@@ -414,7 +415,7 @@ main{padding-bottom:130px}
     <p class="note">Salió en la ruleta · ya pasó a En producción</p>
     <span class="tag" id="win-tag"></span>
     <div class="big" id="win-t"></div>
-    <div class="win-btns"><button class="btn main" type="button" id="win-again">Girar nuevamente</button><button class="btn" type="button" id="win-home" data-go="home">Volver al inicio</button></div>
+    <div class="win-btns"><button class="btn main" type="button" id="win-again">Girar nuevamente</button><button class="btn wback" type="button" id="win-back">← Volver</button><button class="btn" type="button" id="win-home" data-go="home">Volver al inicio</button></div>
   </div>
 </div>
 <button id="gearbtn" type="button" aria-label="Configuración" data-go="config"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -447,6 +448,7 @@ window.showWin=function(o){
   tg.textContent=o.tag; tg.style.background=o.color; document.getElementById("win-t").textContent=o.title;
   var a=document.getElementById("win-again"); a.textContent=o.again;
   a.onclick=function(){ w.hidden=true; setTimeout(o.onAgain,150); };
+  var bk=document.getElementById("win-back"); bk.hidden=!o.back; if(o.back){ bk.textContent=o.back; bk.onclick=function(){ w.hidden=true; document.getElementById(o.backId).click(); }; }
   document.getElementById("win-home").onclick=function(){ w.hidden=true; };
   w.hidden=false; a.focus();
 };
@@ -798,9 +800,9 @@ function spin(){
   function end(){
     spinning=false; rot=0; document.getElementById("back").disabled=false;
     if(stage2 && S.tcat==="S"){ var sv=serObj(pick.id), ci=serNext(sv), key=serKey(sv.id,ci); S.last=key; S.status[key]="prod"; S.times[key]={a:Date.now()}; window.bump(); save(); render(); var smore=S.tcat!=null;
-      showWin({tag:"★ Serie · "+sv.name,color:"#26215c",title:"Capítulo "+(ci+1)+" de "+sv.caps.length+" — "+sv.caps[ci],again:smore?"Girar nuevamente":"Volver a temas",onAgain:function(){ if(smore) spin(); }}); }
+      showWin({tag:"★ Serie · "+sv.name,color:"#26215c",title:"Capítulo "+(ci+1)+" de "+sv.caps.length+" — "+sv.caps[ci],again:smore?"Girar nuevamente":"Volver a temas",back:smore?"← Volver a temas":null,backId:"back",onAgain:function(){ if(smore) spin(); }}); }
     else if(stage2){ S.last=pick.id; S.status[pick.id]="prod"; S.times[pick.id]={a:Date.now()}; window.bump(); save(); render(); var wp=byN(pick.id), tt=temaObj(tema(wp)), more=S.tcat!=null;
-      showWin({tag:"#"+wp.n+" · "+tt.name,color:tt.hex,title:"Short #"+wp.n+" — "+wp.t,again:more?"Girar nuevamente":"Volver a temas",onAgain:function(){ if(more) spin(); }}); }
+      showWin({tag:"#"+wp.n+" · "+tt.name,color:tt.hex,title:"Short #"+wp.n+" — "+wp.t,again:more?"Girar nuevamente":"Volver a temas",back:more?"← Volver a temas":null,backId:"back",onAgain:function(){ if(more) spin(); }}); }
     else { S.tcat=pick.id; save(); render(); toast(pick.id==="S"?"★ Series":temaObj(pick.id).name); }
   }
   if(reduce){ rot=start+delta; draw(); end(); return; }
@@ -1195,9 +1197,9 @@ function spin(){
   function end(){
     spinning=false; rot=0; document.getElementById("L-back").disabled=false;
     if(stage2 && S.cat==="S"){ var sv=serObj(pick.id), ci=serNext(sv), key=serKey(sv.id,ci); S.last=key; S.status[key]="prod"; S.times[key]={a:Date.now()}; window.bump(); save(); render(); var smore=S.cat!=null;
-      showWin({tag:"★ Serie · "+sv.name,color:"#26215c",title:"Capítulo "+(ci+1)+" de "+sv.caps.length+" — "+sv.caps[ci],again:smore?"Girar nuevamente":"Volver a categorías",onAgain:function(){ if(smore) spin(); }}); }
+      showWin({tag:"★ Serie · "+sv.name,color:"#26215c",title:"Capítulo "+(ci+1)+" de "+sv.caps.length+" — "+sv.caps[ci],again:smore?"Girar nuevamente":"Volver a categorías",back:smore?"← Volver a categorías":null,backId:"L-back",onAgain:function(){ if(smore) spin(); }}); }
     else if(stage2){ S.last=pick.id; S.status[pick.id]="prod"; S.times[pick.id]={a:Date.now()}; window.bump(); save(); render(); var wp=byN(pick.id), cc=cat(wp.c), more=S.cat!=null;
-      showWin({tag:"#"+wp.n+" · "+cc.name,color:cc.hex,title:"Video #"+wp.n+" — "+wp.t,again:more?"Girar nuevamente":"Volver a categorías",onAgain:function(){ if(more) spin(); }}); }
+      showWin({tag:"#"+wp.n+" · "+cc.name,color:cc.hex,title:"Video #"+wp.n+" — "+wp.t,again:more?"Girar nuevamente":"Volver a categorías",back:more?"← Volver a categorías":null,backId:"L-back",onAgain:function(){ if(more) spin(); }}); }
     else { S.cat=pick.id; save(); render(); toast(pick.id==="S"?"★ Series":cat(pick.id).name); }
   }
   if(reduce){ rot=start+delta; draw(); setTimeout(end,300); return; }
