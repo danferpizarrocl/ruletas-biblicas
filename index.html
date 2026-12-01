@@ -1705,9 +1705,10 @@ function pendIn(c){ var a=[]; for(var i=0;i<ITEMS.length;i++){ if(ITEMS[i][0]===
 function pendAll(){ var n=0; for(var i=0;i<ITEMS.length;i++) if(!S.st[i]) n++; return n; }
 function ofSt(st){ var a=[]; for(var k in S.st) if(S.st[k]===st) a.push(+k); return a.sort(function(x,y){ return (S.dt[x]||"").localeCompare(S.dt[y]||""); }); }
 function fullText(i){ var it=ITEMS[i]; return it[1]+"\n\n"+it[2]+"\n\n📖 "+it[3]+"\n\n"+(it[0]>=20?"#Jesús #JesúsHoy #Fe "+HT[it[0]]:"#OraciónDelDía #Fe #Dios "+HT[it[0]]+" #Oración"); }
-function toast(m){ var t=document.getElementById("toast"); t.textContent=m; t.hidden=false; clearTimeout(toast.h); toast.h=setTimeout(function(){ t.hidden=true; },2200); }
+function toast(m,undo){ var t=document.getElementById("toast"); t.textContent=undo?m+" · Toca para deshacer":m; t.hidden=false; t.style.pointerEvents=undo?"auto":""; t.style.cursor=undo?"pointer":""; t.onclick=undo?function(){ t.onclick=null; t.hidden=true; undo(); }:null; clearTimeout(toast.h); toast.h=setTimeout(function(){ t.hidden=true; t.onclick=null; },undo?5000:2200); }
 function copy(i){ var txt=fullText(i); try{ navigator.clipboard.writeText(txt).then(function(){ toast("Publicación copiada"); },function(){ prompt("Copia el texto:",txt); }); }catch(e){ prompt("Copia el texto:",txt); } }
 function setSt(i,st){ window.bump(); if(st==="pend"){ delete S.st[i]; delete S.dt[i]; delete S.tm[i]; } else { S.st[i]=st; if(st==="done") S.tm[i]=Date.now(); } save(); render(); }
+function unDone(i){ var tm=S.tm[i]; S.st[i]="prog"; delete S.tm[i]; save(); render(); toast("Devuelta a Programadas",function(){ S.st[i]="done"; S.tm[i]=tm; save(); render(); }); }
 function undoPick(i,pl){ delete S.st[i]; delete S.dt[i]; delete S.tm[i]; S.last=pl; window.unbump(); save(); render(); toast("Devuelta a la lista"); }
 window.PubInfo=function(){ var h=null; ofSt("prog").forEach(function(i){ if(S.dt[i]===today()) h=i; }); return h!=null?"Hoy: pendiente de publicar":pendAll()+" disponibles · "+ofSt("prog").length+" programadas"; };
 function el(tag,cls,txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
@@ -1721,6 +1722,7 @@ function card(i,mode){
     var a=el("div","acts"); a.appendChild(btn("Copiar publicación","main sm",function(){ copy(i); }));
     a.appendChild(btn("Marcar publicada","ok sm",function(){ setSt(i,"done"); toast("Marcada como publicada"); }));
     a.appendChild(btn("Devolver a la lista","sm",function(){ setSt(i,"pend"); })); li.appendChild(a); }
+  else { var ad=el("div","acts"); ad.appendChild(btn("↩ Devolver","sm",function(){ unDone(i); })); li.appendChild(ad); }
   return li;
 }
 /* ---- Ruleta ---- */
