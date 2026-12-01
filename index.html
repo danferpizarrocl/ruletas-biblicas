@@ -148,6 +148,13 @@ main{padding-bottom:130px}
 .gfab{position:fixed;right:16px;z-index:12;border:1px solid var(--glass-line);border-radius:999px;background:var(--glass);color:var(--glass-ink);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font:inherit;font-weight:700;font-size:15px;height:46px;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 .gfab svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #backbtn{bottom:20px;padding:0 16px}
+li.selable{position:relative;padding-right:46px}
+.selck{position:absolute;top:8px;right:8px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.selck input{width:22px;height:22px;margin:0;accent-color:var(--prod);cursor:pointer}
+#selbar{position:fixed;right:16px;bottom:128px;z-index:13;display:flex;gap:6px;align-items:center;padding:5px;border:1px solid var(--glass-line);border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 4px 14px rgba(0,0,0,.22)}
+#selbar[hidden]{display:none}
+#selbar button{font:inherit;font-weight:700;font-size:14px;border:0;border-radius:999px;padding:9px 13px;cursor:pointer;background:transparent;color:var(--glass-ink)}
+#selbar #sel-copy{background:var(--prod);color:#fff}
 #homebtn{width:46px;padding:0}
 
 #gearbtn{position:fixed;top:12px;right:60px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;z-index:12;cursor:pointer;padding:0}
@@ -484,6 +491,7 @@ main{padding-bottom:130px}
     <p class="note" id="expblock-f" style="margin:0;font-size:13px"></p>
   </div>
 </div>
+<div id="selbar" hidden><button id="sel-copy" type="button">📋 Copiar <span id="sel-n">0</span> seleccionados</button><button id="sel-all" type="button">Todos</button><button id="sel-x" type="button" aria-label="Quitar selección">✕</button></div>
 <div id="toast" hidden role="status"></div>
 <div id="ov" hidden role="dialog" aria-modal="true" aria-labelledby="ovmsg">
   <div>
@@ -519,6 +527,37 @@ window.serBlock=function(name,i,caps){
     +(last?" y al final cierra la serie con un resumen breve.":" y al final invita a ver la parte siguiente.");
 };
 window.SENS="\n\nEnfoque obligatorio: lectura y reflexión bíblica. No des consejo médico ni psicológico ni presentes al narrador como orientador o terapeuta.";
+
+/* ===== Selección múltiple: copiar varios prompts de una vez ===== */
+(function(){
+  var Sel=window.Sel={view:null,items:{},sel:{}};
+  Sel.reset=function(v){ Sel.items[v]={}; };
+  Sel.box=function(v,key,title,fn){
+    key=String(key); (Sel.items[v]=Sel.items[v]||{})[key]={title:title,fn:fn};
+    var lab=document.createElement("label"); lab.className="selck"; lab.setAttribute("aria-label","Seleccionar");
+    var c=document.createElement("input"); c.type="checkbox"; c.checked=!!(Sel.view===v&&Sel.sel[key]);
+    c.onchange=function(){ if(c.checked) Sel.sel[key]=1; else delete Sel.sel[key]; Sel.upd(); };
+    lab.appendChild(c); return lab;
+  };
+  function keys(){ var it=Sel.items[Sel.view]||{}; return Object.keys(it); }
+  function chosen(){ var it=Sel.items[Sel.view]||{}; return keys().filter(function(k){ return Sel.sel[k]; }).map(function(k){ return it[k]; }); }
+  Sel.go=function(v){ Sel.view=v; Sel.sel={}; Sel.upd(); };
+  Sel.upd=function(){
+    var bar=document.getElementById("selbar"); if(!bar) return;
+    var n=chosen().length; bar.hidden=n<2;
+    document.getElementById("sel-n").textContent=n;
+    var fab=document.getElementById("expfab"); bar.style.bottom=(fab&&!fab.hidden)?"182px":"128px";
+  };
+  function toast(m){ var t=document.getElementById("toast"); t.textContent=m; t.hidden=false; clearTimeout(toast.h); toast.h=setTimeout(function(){ t.hidden=true; },1800); }
+  function fallback(txt){ var ta=document.createElement("textarea"); ta.value=txt; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.focus(); ta.select(); var ok=false; try{ ok=document.execCommand("copy"); }catch(e){} ta.remove(); toast(ok?"Copiado":"No se pudo copiar"); }
+  function build(){ var L=chosen(), N=L.length; return L.map(function(x,i){ return "━━ "+(i+1)+"/"+N+" · "+x.title+" ━━\n\n"+x.fn(); }).join("\n\n\n"); }
+  document.addEventListener("DOMContentLoaded",function(){
+    document.getElementById("sel-copy").onclick=function(){ var txt=build(), n=chosen().length;
+      try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ toast(n+" prompts copiados"); },function(){ fallback(txt); }); } else fallback(txt); }catch(e){ fallback(txt); } };
+    document.getElementById("sel-all").onclick=function(){ keys().forEach(function(k){ Sel.sel[k]=1; }); document.querySelectorAll(".selck input").forEach(function(c){ c.checked=true; }); Sel.upd(); };
+    document.getElementById("sel-x").onclick=function(){ Sel.sel={}; document.querySelectorAll(".selck input").forEach(function(c){ c.checked=false; }); Sel.upd(); };
+  });
+})();
 /* ===== Ruleta de Shorts ===== */
 (function(){
 var FORMATS = {
@@ -931,15 +970,17 @@ function renderResult(){
   box.appendChild(stepper(p)); if((S.status[p.n]||"pend")!=="done") box.appendChild(tratBlock(p)); box.appendChild(acts(p));
 }
 function renderProd(){
-  var ul=document.getElementById("prod"); ul.innerHTML=""; var L=ofStatus("prod").concat(serItems("prod"));
+  var ul=document.getElementById("prod"); ul.innerHTML=""; var L=ofStatus("prod").concat(serItems("prod")); Sel.reset("shorts-prod");
   if(!L.length){ var li0=el("li",null,"Ningún Short en producción. Gira la ruleta."); ul.appendChild(li0); return; }
   L.forEach(function(p){
-    var li=el("li","prod"), top=el("div","top");
+    var li=el("li","prod selable"), top=el("div","top");
+    li.appendChild(Sel.box("shorts-prod",p.n+"|"+p.t,lbl(p),function(){ return fillTpl(p); }));
     var d=el("span","dot"); d.style.background="var(--prod)";
     top.appendChild(d); top.appendChild(el("span","t b",lbl(p)));
     li.appendChild(top); var wh=whenText(p); if(wh) li.appendChild(el("div","when",wh));
     li.appendChild(stepper(p)); li.appendChild(tratBlock(p)); li.appendChild(acts(p)); ul.appendChild(li);
   });
+  Sel.upd();
 }
 function renderChips(){
   var box=document.getElementById("chips"); box.innerHTML="";
@@ -1338,15 +1379,17 @@ function renderResult(){
   box.appendChild(acts(p));
 }
 function renderProd(){
-  var ul=document.getElementById("L-prod"); ul.innerHTML=""; var L=ofStatus("prod").concat(serItems("prod"));
+  var ul=document.getElementById("L-prod"); ul.innerHTML=""; var L=ofStatus("prod").concat(serItems("prod")); Sel.reset("long-prod");
   if(!L.length){ ul.appendChild(el("li",null,"Ningún video en producción. Gira la ruleta.")); return; }
   L.forEach(function(p){
-    var li=el("li","prod"), top=el("div","top"), d=el("span","dot"); d.style.background=p.ser?"#26215c":cat(p.c).hex;
+    var li=el("li","prod selable"), top=el("div","top"), d=el("span","dot");
+    li.appendChild(Sel.box("long-prod",p.n+"|"+p.t,lbl(p),function(){ return fillTpl(p); })); d.style.background=p.ser?"#26215c":cat(p.c).hex;
     top.appendChild(d); top.appendChild(el("span","t b",lbl(p)));
     li.appendChild(top); li.appendChild(el("div","when",p.ser?"★ Serie":cat(p.c).name));
     var wh=whenText(p); if(wh) li.appendChild(el("div","when",wh));
     li.appendChild(acts(p)); ul.appendChild(li);
   });
+  Sel.upd();
 }
 function renderChips(){
   var box=document.getElementById("L-chips"); box.innerHTML="";
@@ -1481,6 +1524,7 @@ window.LongPend=function(){ return ofStatus("pend").length; };
     var n=unsaved(), fab=document.getElementById("expfab"), blk=document.getElementById("expblock");
     fab.hidden=!(n>0 && (view==="shorts-prod"||view==="long-prod"||view==="pub-prog"));
     document.getElementById("expfab-t").textContent="Exportar · "+n+(n===1?" cambio":" cambios");
+    if(window.Sel) window.Sel.upd();
     var lock=n>=window.EXP_LIMIT; blk.hidden=!lock;
     if(lock){
       document.getElementById("expblock-m").textContent="Tienes "+n+" cambios sin respaldar. La app queda bloqueada hasta que exportes.";
@@ -1546,6 +1590,7 @@ window.LongPend=function(){ return ofStatus("pend").length; };
     for(var k in V){ document.getElementById(V[k]).hidden=(k!==v); }
     window.scrollTo(0,0);
     if(v==="backup") window.fillBackup();
+    window.Sel.go(v);
     window.updExport(v);
     if(v==="home") counts(); else if(v==="shorts"||v==="long"||v==="pub") window.dispatchEvent(new Event("resize"));
   }
@@ -1669,9 +1714,10 @@ function render(){
   var hb=document.getElementById("P-hoy"); hb.innerHTML=""; var h=prog.filter(function(i){ return S.dt[i]<=today(); });
   if(h.length){ var ul0=el("ul"); h.forEach(function(i){ ul0.appendChild(card(i,"prog")); }); hb.appendChild(ul0); }
   else hb.appendChild(el("span","sub",prog.length?"Nada para hoy. La próxima es el "+fdate(S.dt[prog[0]])+".":"No hay nada programado. Gira la ruleta."));
-  var ul=document.getElementById("P-prog"); ul.innerHTML="";
+  var ul=document.getElementById("P-prog"); ul.innerHTML=""; Sel.reset("pub-prog");
   if(!prog.length) ul.appendChild(el("li",null,"No hay publicaciones programadas. Gira la ruleta."));
-  prog.forEach(function(i){ ul.appendChild(card(i,"prog")); });
+  prog.forEach(function(i){ var li=card(i,"prog"); li.classList.add("selable"); li.insertBefore(Sel.box("pub-prog",i,fdate(S.dt[i])+" · "+ITEMS[i][1],function(){ return fullText(i); }),li.firstChild); ul.appendChild(li); });
+  Sel.upd();
   var ud=document.getElementById("P-done"); ud.innerHTML="";
   document.getElementById("P-donesum").textContent=done.length+" publicadas de 500.";
   if(!done.length) ud.appendChild(el("li",null,"Todavía no marcas ninguna como publicada."));
