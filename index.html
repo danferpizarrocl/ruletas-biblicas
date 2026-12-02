@@ -143,7 +143,7 @@ li.hoyi{border-color:var(--gold);border-width:2px}
 .win-btns .wback{border-color:var(--accent);color:var(--accent)}
 .home-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}
 header{padding-right:100px}
-main{padding-bottom:130px}
+main{padding-bottom:150px}
 #v-shorts-prod,#v-long-prod{padding-bottom:180px}
 .gfab{position:fixed;right:16px;z-index:12;border:1px solid var(--glass-line);border-radius:999px;background:var(--glass);color:var(--glass-ink);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font:inherit;font-weight:700;font-size:15px;height:46px;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 .gfab svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -151,17 +151,18 @@ main{padding-bottom:130px}
 li.selable{position:relative;padding-right:46px}
 .selck{position:absolute;top:8px;right:8px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .selck input{width:22px;height:22px;margin:0;accent-color:var(--prod);cursor:pointer}
-#selbar{position:fixed;right:16px;bottom:128px;z-index:13;display:flex;gap:6px;align-items:center;padding:5px;border:1px solid var(--glass-line);border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 4px 14px rgba(0,0,0,.22)}
+#selbar{position:fixed;right:16px;bottom:148px;z-index:13;display:flex;gap:6px;align-items:center;padding:5px;border:1px solid var(--glass-line);border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 4px 14px rgba(0,0,0,.22)}
 #selbar[hidden]{display:none}
 #selbar button{font:inherit;font-weight:700;font-size:14px;border:0;border-radius:999px;padding:9px 13px;cursor:pointer;background:transparent;color:var(--glass-ink)}
 #selbar #sel-copy{background:var(--prod);color:#fff}
-#homebtn{width:46px;padding:0}
+#homebtn{width:60px;height:60px;padding:0}
+#homebtn svg{width:28px;height:28px}
 
 #gearbtn{position:fixed;top:12px;right:60px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;z-index:12;cursor:pointer;padding:0}
 #gearbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #themebtn{position:fixed;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;z-index:12;cursor:pointer;padding:0}
 #themebtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#expfab{position:fixed;right:16px;bottom:128px;z-index:12;border:1px solid var(--glass-expl);border-radius:999px;background:var(--glass-exp);color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font:inherit;font-weight:700;font-size:15px;padding:12px 18px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+#expfab{position:fixed;right:16px;bottom:148px;z-index:12;border:1px solid var(--glass-expl);border-radius:999px;background:var(--glass-exp);color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font:inherit;font-weight:700;font-size:15px;padding:12px 18px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
 #expfab svg,#expblock svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #expblock{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:18}
 #expblock .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:360px;width:100%;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
@@ -546,7 +547,7 @@ window.SENS="\n\nEnfoque obligatorio: centrado en la vida y enseñanzas de Jesú
     var bar=document.getElementById("selbar"); if(!bar) return;
     var n=chosen().length; bar.hidden=n<2;
     document.getElementById("sel-n").textContent=n;
-    var fab=document.getElementById("expfab"); bar.style.bottom=(fab&&!fab.hidden)?"182px":"128px";
+    var fab=document.getElementById("expfab"); bar.style.bottom=(fab&&!fab.hidden)?"202px":"148px";
   };
   function toast(m){ var t=document.getElementById("toast"); t.textContent=m; t.hidden=false; clearTimeout(toast.h); toast.h=setTimeout(function(){ t.hidden=true; },1800); }
   function fallback(txt){ var ta=document.createElement("textarea"); ta.value=txt; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.focus(); ta.select(); var ok=false; try{ ok=document.execCommand("copy"); }catch(e){} ta.remove(); toast(ok?"Copiado":"No se pudo copiar"); }
