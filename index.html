@@ -73,6 +73,7 @@ select,input[type=text],input[type=number]{font:inherit;padding:8px;border-radiu
 .stat b{display:block;font-family:var(--display);font-size:24px;font-variant-numeric:tabular-nums}
 .stat span{font-size:13px;color:var(--muted)}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
+.qbox{width:100%;box-sizing:border-box}
 .chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:14px}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
@@ -239,6 +240,8 @@ li.selable{position:relative;padding-right:46px}
 
   <section class="card" aria-labelledby="h-list">
     <h2 id="h-list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>Pendientes</h2>
+    <input type="text" id="q" class="qbox" placeholder="🔍 Buscar un tema (ej.: Semana Santa, familia, Pedro)" autocomplete="off" aria-label="Buscar en los pendientes">
+    <p class="note" id="qn" hidden></p>
     <div class="chips" id="chips" role="group" aria-label="Filtrar por formato"></div>
     <ul id="list"></ul>
     <div class="add">
@@ -292,6 +295,8 @@ li.selable{position:relative;padding-right:46px}
 
   <section class="card" aria-labelledby="L-h-list">
     <h2 id="L-h-list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>Pendientes</h2>
+    <input type="text" id="L-q" class="qbox" placeholder="🔍 Buscar un tema (ej.: Semana Santa, familia, Pedro)" autocomplete="off" aria-label="Buscar en los pendientes">
+    <p class="note" id="L-qn" hidden></p>
     <div class="chips" id="L-chips" role="group" aria-label="Filtrar por categoría"></div>
     <ul id="L-list"></ul>
     <p class="note">Editar y borrar temas se hace desde esta lista. Para tocar uno en producción o terminado, primero devuélvelo.</p>
@@ -365,6 +370,12 @@ li.selable{position:relative;padding-right:46px}
     <details class="legbox" id="P-legbox"><summary id="P-legsum">Ver temas</summary><ul class="legend" id="P-legend"></ul></details>
     <div class="twobtn"><button class="btn bdone" type="button" data-go="pub-done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Publicadas</button><button class="btn bprod" type="button" data-go="pub-prog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Programadas</button></div>
     <p class="note" id="P-note"></p>
+  </section>
+  <section class="card" aria-labelledby="P-h-bus">
+    <h2 id="P-h-bus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Buscar publicación</h2>
+    <input type="text" id="P-q" class="qbox" placeholder="🔍 Buscar (ej.: Semana Santa, familia, ansiedad)" aria-label="Buscar publicaciones disponibles" autocomplete="off">
+    <p class="note" id="P-qn" hidden></p>
+    <ul id="P-qr"></ul>
   </section>
 </main>
 
@@ -649,7 +660,8 @@ var TEMAS = [
   {id:12,name:"Frases de Jesús para hoy",hex:"#2f6f9a"},
   {id:13,name:"¿Qué pensaría Jesús…?",hex:"#6a7a2f"},
   {id:14,name:"Misterios de Jesús",hex:"#5a3f8a"},
-  {id:15,name:"Las emociones de Jesús",hex:"#b0603a"}
+  {id:15,name:"Las emociones de Jesús",hex:"#b0603a"},
+  {id:16,name:"Oraciones a Jesús",hex:"#c0507a"}
 ];
 var TEMA_BASE = {};
 [[1,[1,12,22,23,24,25,33]],[2,[2,3,5,6,7,8,9,10,11,17,18,19,20,21,31,32,35,45]],[3,[15,26,29,30,34,44,50,51]],
@@ -705,6 +717,8 @@ var DEFTPL = [
 /* ---------- Estado ---------- */
 var JRX=/jes[uú]s|cristo|mes[ií]as|hijo de dios|cordero|emanuel/i;
 var PREF_S={1:"Comienzos de Jesús — ",2:"Milagro de Jesús — ",3:"Parábola de Jesús — ",4:"Encuentro con Jesús — ",5:"Pasión de Jesús — ",6:"Jesús resucitado — ",7:"Escena de Jesús — ",9:"Sobre Jesús — ",11:"Mito sobre Jesús — ",12:"Jesús dijo: "};
+/* Versión 2.5: 200 oraciones para Shorts, categoría 16. */
+var J25=[["E",16,"Oración a Jesús al despertar"],["E",16,"Oración a Jesús antes de dormir"],["E",16,"Oración a Jesús antes de comer"],["E",16,"Oración a Jesús al terminar la comida"],["E",16,"Oración a Jesús al salir de casa"],["E",16,"Oración a Jesús al volver a casa"],["E",16,"Oración a Jesús para empezar bien un lunes"],["E",16,"Oración a Jesús al terminar la semana"],["E",16,"Oración a Jesús en la hora del almuerzo"],["E",16,"Oración a Jesús en el camino al trabajo"],["E",16,"Oración a Jesús al atardecer"],["E",16,"Oración a Jesús cuando no puedes dormir a medianoche"],["E",16,"Oración a Jesús en un domingo tranquilo"],["E",16,"Oración a Jesús antes de abrir la Biblia"],["E",16,"Oración a Jesús para empezar el día con paz"],["E",16,"Oración a Jesús por mi familia"],["E",16,"Oración a Jesús por mis padres"],["E",16,"Oración a Jesús por mi madre"],["E",16,"Oración a Jesús por mi padre"],["E",16,"Oración a Jesús por mis hijos"],["E",16,"Oración a Jesús por mis hijos adolescentes"],["E",16,"Oración a Jesús por un hijo que se alejó de la fe"],["E",16,"Oración a Jesús por mi esposa"],["E",16,"Oración a Jesús por mi esposo"],["E",16,"Oración a Jesús por mi matrimonio"],["E",16,"Oración a Jesús por mis hermanos"],["E",16,"Oración a Jesús por mis abuelos"],["E",16,"Oración a Jesús por mis nietos"],["E",16,"Oración a Jesús por la paz en mi hogar"],["E",16,"Oración a Jesús por el hijo que viene en camino"],["E",16,"Oración a Jesús por un bebé recién nacido"],["E",16,"Oración a Jesús para que mi familia esté unida"],["E",16,"Oración a Jesús por un familiar enfermo"],["E",16,"Oración a Jesús por quienes viven lejos de casa"],["E",16,"Oración a Jesús por los que ya no están en la mesa"],["E",16,"Oración a Jesús por un enfermo"],["E",16,"Oración a Jesús antes de una operación"],["E",16,"Oración a Jesús después de un diagnóstico difícil"],["E",16,"Oración a Jesús por quienes cuidan a un enfermo"],["E",16,"Oración a Jesús por un niño enfermo"],["E",16,"Oración a Jesús en la sala de espera de un hospital"],["E",16,"Oración a Jesús por la salud de mis padres"],["E",16,"Oración a Jesús por un adulto mayor"],["E",16,"Oración a Jesús para sanar el corazón"],["E",16,"Oración a Jesús por los médicos y enfermeras"],["E",16,"Oración a Jesús para sobrellevar el dolor"],["E",16,"Oración a Jesús en una larga recuperación"],["E",16,"Oración a Jesús por quienes sufren en silencio"],["E",16,"Oración a Jesús para encontrar fortaleza en la enfermedad"],["E",16,"Oración a Jesús por quienes están internados"],["E",16,"Oración a Jesús al empezar el trabajo"],["E",16,"Oración a Jesús antes de un turno de noche"],["E",16,"Oración a Jesús en la faena"],["E",16,"Oración a Jesús por un nuevo trabajo"],["E",16,"Oración a Jesús por quien perdió su empleo"],["E",16,"Oración a Jesús antes de una entrevista"],["E",16,"Oración a Jesús por mis jefes y compañeros"],["E",16,"Oración a Jesús antes de un examen"],["E",16,"Oración a Jesús por los estudiantes"],["E",16,"Oración a Jesús por los maestros"],["E",16,"Oración a Jesús antes de una decisión importante"],["E",16,"Oración a Jesús por un negocio que empieza"],["E",16,"Oración a Jesús por el pan de cada día"],["E",16,"Oración a Jesús al recibir el sueldo"],["E",16,"Oración a Jesús por quienes trabajan lejos de su familia"],["E",16,"Oración a Jesús cuando tienes ansiedad"],["E",16,"Oración a Jesús cuando sientes miedo"],["E",16,"Oración a Jesús en la tristeza"],["E",16,"Oración a Jesús cuando te sientes solo"],["E",16,"Oración a Jesús cuando estás agotado"],["E",16,"Oración a Jesús cuando no encuentras sentido"],["E",16,"Oración a Jesús cuando sientes rabia"],["E",16,"Oración a Jesús cuando sientes envidia"],["E",16,"Oración a Jesús para vencer el orgullo"],["E",16,"Oración a Jesús en la tentación"],["E",16,"Oración a Jesús para pedir perdón"],["E",16,"Oración a Jesús para perdonar a quien te hizo daño"],["E",16,"Oración a Jesús para soltar el rencor"],["E",16,"Oración a Jesús cuando cargas con culpa"],["E",16,"Oración a Jesús cuando dudas"],["E",16,"Oración a Jesús cuando todo parece perdido"],["E",16,"Oración a Jesús cuando sientes vergüenza"],["E",16,"Oración a Jesús cuando pierdes la paciencia"],["E",16,"Oración a Jesús cuando nadie te entiende"],["E",16,"Oración a Jesús para recuperar la paz interior"],["E",16,"Oración a Jesús para recuperar la alegría"],["E",16,"Oración a Jesús cuando todo sale mal"],["E",16,"Oración a Jesús cuando te sientes abrumado"],["E",16,"Oración a Jesús cuando extrañas a alguien"],["E",16,"Oración a Jesús cuando sientes que Dios calla"],["E",16,"Oración a Jesús para dar gracias por este día"],["E",16,"Oración a Jesús para dar gracias por un favor recibido"],["E",16,"Oración a Jesús para dar gracias por la salud"],["E",16,"Oración a Jesús para dar gracias por tu familia"],["E",16,"Oración a Jesús para dar gracias por la fe"],["E",16,"Oración a Jesús para dar gracias por tus amigos"],["E",16,"Oración a Jesús para dar gracias por una oración respondida"],["E",16,"Oración a Jesús para dar gracias por el alimento"],["E",16,"Oración a Jesús para dar gracias por tu trabajo"],["E",16,"Oración a Jesús para dar gracias por los pequeños milagros"],["E",16,"Oración a Jesús por un difunto"],["E",16,"Oración a Jesús por un hijo que partió"],["E",16,"Oración a Jesús por un padre que ya no está"],["E",16,"Oración a Jesús por el alma de un amigo"],["E",16,"Oración a Jesús en el aniversario de una muerte"],["E",16,"Oración a Jesús en un funeral"],["E",16,"Oración a Jesús por quienes lloran a un ser querido"],["E",16,"Oración a Jesús por alguien que está por partir"],["E",16,"Oración a Jesús por las almas del purgatorio"],["E",16,"Oración a Jesús por quienes murieron lejos de los suyos"],["E",16,"Oración a Jesús antes de un viaje"],["E",16,"Oración a Jesús por quienes conducen"],["E",16,"Oración a Jesús en la carretera"],["E",16,"Oración a Jesús durante una tormenta"],["E",16,"Oración a Jesús por un viajero"],["E",16,"Oración a Jesús en un cumpleaños"],["E",16,"Oración a Jesús en un matrimonio"],["E",16,"Oración a Jesús en un bautizo"],["E",16,"Oración a Jesús en una graduación"],["E",16,"Oración a Jesús en una mudanza"],["E",16,"Oración a Jesús al comprar una casa"],["E",16,"Oración a Jesús para empezar de nuevo"],["E",16,"Oración a Jesús por mi país"],["E",16,"Oración a Jesús por quienes gobiernan"],["E",16,"Oración a Jesús por la paz del mundo"],["E",16,"Oración a Jesús por los migrantes"],["E",16,"Oración a Jesús por los pobres"],["E",16,"Oración a Jesús por los presos"],["E",16,"Oración a Jesús por quienes no tienen techo"],["E",16,"Oración a Jesús por los cristianos perseguidos"],["E",16,"Oración a Jesús por la Iglesia"],["E",16,"Oración a Jesús por el Papa"],["E",16,"Oración a Jesús por los sacerdotes"],["E",16,"Oración a Jesús por las vocaciones"],["E",16,"Oración a Jesús por los misioneros"],["E",16,"Oración a Jesús por mi parroquia"],["E",16,"Oración a Jesús por los niños del mundo"],["E",16,"Oración a Jesús para crecer en la fe"],["E",16,"Oración a Jesús para amarlo cada día más"],["E",16,"Oración a Jesús para conocerlo mejor"],["E",16,"Oración a Jesús para escuchar su voz"],["E",16,"Oración a Jesús para seguirlo todos los días"],["E",16,"Oración a Jesús para imitar su humildad"],["E",16,"Oración a Jesús para ser manso y humilde de corazón"],["E",16,"Oración a Jesús para ser instrumento de su paz"],["E",16,"Oración a Jesús para mirar como Él miraba"],["E",16,"Oración a Jesús para cargar mi cruz con esperanza"],["E",16,"Oración a Jesús para confiar en su providencia"],["E",16,"Oración a Jesús para perseverar en la oración"],["E",16,"Oración a Jesús antes de la confesión"],["E",16,"Oración a Jesús antes de recibir la Eucaristía"],["E",16,"Oración a Jesús ante el Santísimo en el sagrario"],["E",16,"Oración a Jesús ante un crucifijo"],["E",16,"Oración a Jesús ante una imagen del Sagrado Corazón"],["E",16,"Oración a Jesús ante la imagen de la Divina Misericordia"],["E",16,"Oración a Jesús antes de leer el evangelio"],["E",16,"Oración a Jesús después de leer el evangelio"],["E",16,"«Jesús, en ti confío»: la oración de la Divina Misericordia"],["E",16,"El Anima Christi: «Alma de Cristo, santifícame»"],["E",16,"«Señor, ten piedad»: la oración más antigua"],["E",16,"«Jesús, hijo de David, ten compasión de mí»: la oración del ciego de Jericó"],["E",16,"«Señor, ¿a quién iremos?»: la oración de Pedro"],["E",16,"La oración de abandono de Charles de Foucauld"],["E",16,"«Tomad, Señor, y recibid»: la oración de san Ignacio"],["E",16,"«Señor, haz de mí un instrumento de tu paz»"],["E",16,"«Jesús, manso y humilde de corazón, haz mi corazón semejante al tuyo»"],["E",16,"La comunión espiritual: cómo recibir a Jesús sin el pan"],["E",16,"El acto de contrición: pedir perdón a Jesús"],["E",16,"La oración ante el Santísimo en la hora santa"],["E",16,"Las letanías del Sagrado Corazón de Jesús"],["E",16,"La oración del Via Crucis: acompañar a Jesús en cada estación"],["E",16,"La coronilla de la Divina Misericordia"],["E",16,"La oración al Niño Jesús en el pesebre"],["E",16,"La oración a Jesús Nazareno"],["E",16,"La oración a Cristo Rey"],["E",16,"La oración del Padrenuestro rezada con calma"],["E",16,"La oración de Jesús en la cruz: «Padre, en tus manos»"],["E",16,"«Quédate con nosotros, Señor»: la oración de Emaús"],["E",16,"«Señor, aumenta mi fe»: la oración de los apóstoles"],["E",16,"«Creo, Señor, pero ayuda mi poca fe»"],["E",16,"«Señor, enséñanos a orar»: la petición de los discípulos"],["E",16,"La oración sencilla del corazón: «Jesús»"],["E",16,"Oración a Jesús en Adviento: preparar su venida"],["E",16,"Oración a Jesús en Nochebuena"],["E",16,"Oración a Jesús en Navidad: el Niño que nos nace"],["E",16,"Oración a Jesús al comenzar el año"],["E",16,"Oración a Jesús en la Epifanía"],["E",16,"Oración a Jesús en Cuaresma"],["E",16,"Oración a Jesús el Miércoles de Ceniza"],["E",16,"Oración a Jesús el Domingo de Ramos"],["E",16,"Oración a Jesús el Jueves Santo"],["E",16,"Oración a Jesús el Viernes Santo"],["E",16,"Oración a Jesús el Sábado Santo"],["E",16,"Oración a Jesús en la mañana de Pascua"],["E",16,"Oración a Jesús en la Ascensión"],["E",16,"Oración a Jesús en la fiesta de Cristo Rey"],["E",16,"Oración a Jesús en Corpus Christi"],["E",16,"Oración a Jesús en la fiesta del Sagrado Corazón"],["E",16,"Oración a Jesús en la Transfiguración"],["E",16,"Oración a Jesús en la fiesta de la Divina Misericordia"]];
 var REMJ3=["Ana, la profetisa que esperó toda su vida","Anás y Caifás, los sumos sacerdotes","Caifás, el sumo sacerdote que lo condenó","Claudia Prócula, la esposa de Pilato","Cleofás, uno de los dos de Emaús","El año en que comenzó todo: Tiberio, Pilato y Herodes","El campo del alfarero comprado con dinero de sangre","El dueño del burrito de la entrada a Jerusalén","El joven que huyó desnudo la noche del arresto","El misterio de la inscripción de Pilato","El misterio de las mujeres en la tumba: ¿cuántas fueron?","El misterio de los magos: de dónde venían","El misterio de qué pasó con José","El misterio del destino de los Reyes Magos","El misterio del discípulo amado: ¿quién era?","El misterio del evangelio perdido «Q»","El misterio del joven que huyó desnudo en Getsemaní","El misterio del osario de Caifás","El paralítico de Betesda: el hombre que no sabía quién lo sanó","El sueño de la esposa de Pilato","Herodes Antipas","Herodes el Grande, el rey que temió a un bebé","Herodes y la matanza de los inocentes","Isabel, la prima de María","Jairo, el jefe de la sinagoga que se arrastró por su hija","José de Arimatea","José, el carpintero","Juan Marcos, el joven que huyó","Juan el Bautista: quién era","Juan, el discípulo que se recostó en su pecho","Judas Iscariote, el tesorero del grupo","Judas devuelve las monedas","Judas: el beso, el remordimiento y el final","La muerte de José: lo que la Biblia calla","La samaritana, la primera evangelista","La suegra de Pedro: sanada para servir","Los guardias del templo que no se atrevieron a arrestarlo","Los pastores de Belén: los primeros en saberlo","Lázaro, el hombre al que querían matar por estar vivo","Malco, el siervo de la oreja sanada","María Magdalena, la primera testigo","María de Betania, la que se sentó a sus pies","María de Cleofás al pie de la cruz","Natanael, el escéptico que terminó creyendo","Nicodemo, el fariseo que se atrevió al final","Pedro y Juan: la amistad entre dos apóstoles","Pilato: el juez que no quiso decidir","Poncio Pilato","Salomé, la madre de Santiago y Juan","Santiago el Menor, el apóstol del que casi nada se sabe","Santiago y Juan, los «Hijos del Trueno»","Simón de Cirene y sus hijos Alejandro y Rufo","Simón el leproso, el anfitrión de Betania","Simón el zelote: un rebelde entre los doce","Susana y las mujeres que lo sostenían con sus bienes","Zaqueo después de la cena: qué hizo con su dinero","¿Judas fue el último en llegar a la cena?","¿Los discípulos eran ignorantes?","¿María Magdalena era prostituta?"];
 var J23=[["B",8,"¿Qué haría Jesús si un amigo te traiciona?"],["B",8,"¿Qué haría Jesús si te piden perdón por tercera vez?"],["B",8,"¿Qué haría Jesús si ve a alguien humillado en redes sociales?"],["B",8,"¿Qué haría Jesús ante una persona que vive en la calle?"],["B",8,"¿Qué haría Jesús si te ve llorando a solas?"],["B",8,"¿Qué haría Jesús si hoy entrara a un hospital?"],["B",8,"¿Qué haría Jesús si le pides ayuda en plena tormenta?"],["B",8,"¿Qué haría Jesús si te encuentra en tu peor momento?"],["B",8,"¿Qué haría Jesús si pierdes el trabajo?"],["B",8,"¿Qué haría Jesús con quien te hizo daño y no se arrepiente?"],["B",13,"¿Qué pensaría Jesús de quien reza solo cuando necesita algo?"],["B",13,"¿Qué pensaría Jesús de quien juzga a los demás en voz baja?"],["B",13,"¿Qué pensaría Jesús de quien guarda rencor por años?"],["B",13,"¿Qué pensaría Jesús del orgullo disfrazado de humildad?"],["B",13,"¿Qué pensaría Jesús de quien ayuda para que lo vean?"],["B",13,"¿Qué pensaría Jesús de quien nunca se perdona a sí mismo?"],["B",13,"¿Qué pensaría Jesús de las prisas que no dejan tiempo para rezar?"],["B",13,"¿Qué pensaría Jesús de quien se aleja de Dios por vergüenza?"],["B",15,"Cuando Jesús se admiró de la fe de un extranjero"],["B",15,"Cuando Jesús se llenó de gozo y alabó al Padre"],["B",15,"Cuando Jesús se conmovió ante la tumba de su amigo"],["B",15,"Cuando Jesús miró con amor al joven que se fue triste"],["B",15,"Cuando Jesús sintió cansancio junto al pozo de Jacob"],["B",15,"Cuando Jesús se sorprendió por la incredulidad de Nazaret"],["B",14,"El misterio de la Sagrada Familia: cómo vivían en Nazaret"],["B",14,"El misterio de la Eucaristía: Jesús presente en el pan y el vino"],["B",14,"El misterio del Sagrado Corazón de Jesús"],["B",14,"El misterio de los nombres de Jesús: Emanuel, Cordero y Pastor"],["B",14,"El misterio del Niño Dios: Jesús, Dios hecho hombre"],["B",14,"El misterio del bautismo de Jesús: la voz y la paloma"],["B",14,"El misterio de la transfiguración: la luz sobre el Tabor"],["B",14,"El misterio de la mirada de Jesús a Pedro tras las negaciones"],["B",14,"El misterio de la ascensión de Jesús al cielo"],["B",12,"Jesús dijo: «Vengan conmigo a un lugar tranquilo y descansen un poco»"],["B",12,"Jesús dijo: «Les he dicho esto para que mi alegría esté en ustedes»"],["B",12,"Jesús dijo: «Ya no los llamo siervos, sino amigos»"],["B",12,"Jesús dijo: «Yo he venido para que tengan vida y la tengan en abundancia»"],["B",12,"Jesús dijo: «Felices los que escuchan la Palabra de Dios y la cumplen»"],["B",12,"Jesús dijo: «Todo lo que pidan en la oración con fe, lo recibirán»"],["B",12,"Jesús dijo: «Quédense aquí y velen conmigo»"],["B",12,"Jesús dijo: «Aprendan de mí, que soy manso y humilde de corazón»"],["D",11,"¿Jesús sobrevivió a la cruz?"],["D",9,"¿Sabías qué significa «Jesús» en hebreo?"],["D",9,"¿Sabías que Jesús rezaba los salmos de memoria?"],["D",9,"¿Sabías que Jesús iba cada año a Jerusalén por la Pascua?"],["D",9,"¿Sabías que Jesús celebraba las fiestas judías?"],["D",9,"¿Sabías que Jesús vestía túnica y manto como cualquier galileo?"],["D",9,"¿Sabías que Jesús aprendió un oficio con José?"],["E",10,"Cuando sientes que nadie te entiende, Jesús sí"],["E",10,"Cuando estás agotado, Jesús te invita a descansar en Él"],["E",10,"Cuando tienes miedo al futuro, Jesús camina contigo"],["E",10,"Cuando sientes culpa, Jesús te ofrece su perdón"],["E",10,"Cuando tu fe se debilita, Jesús sostiene tu mano"],["E",10,"Cuando te sientes pequeño, Jesús te mira con ternura"],["B",15,"Cuando Jesús se alegró al ver regresar a los setenta y dos"],["B",15,"Cuando Jesús sintió el dolor de ser abandonado por los suyos"],["D",11,"¿Jesús caminó sobre el agua o fue una ilusión?"],["D",11,"¿Jesús fundó la Iglesia o solo un movimiento?"],["D",11,"¿Jesús tuvo seguidores ricos?"]];
 var REMJ={"141":"Pentecostés","142":"Matías ocupa el lugar de Judas","143":"Pedro y Juan sanan al cojo del templo","144":"Esteban, el primer mártir","145":"Saulo en el camino a Damasco","146":"Ananías visita a Saulo","149":"Lucas, el médico que lo investigó todo","150":"Teófilo, a quien Lucas escribió","153":"Zacarías e Isabel","161":"Gamaliel, el maestro prudente","99":"¿Sabías qué eran las filacterias que usaban los fariseos?","101":"¿Sabías qué era el Sanedrín y qué poder tenía?","163":"¿Sabías qué significa la palabra «Evangelio»?","164":"¿Sabías cuánto valía un denario?","165":"¿Sabías que el mar de Galilea es un lago?","166":"¿Sabías por qué judíos y samaritanos no se hablaban?","167":"¿Sabías qué era un publicano?","168":"¿Sabías cómo se celebraba la Pascua judía?","170":"¿Sabías qué era una sinagoga?","171":"¿Sabías qué era una dracma?","104":"¿Qué te dice la Biblia cuando nadie te entiende?","106":"¿Qué te dice la Biblia cuando estás de duelo?","107":"¿Qué te dice la Biblia cuando tienes miedo al futuro?","108":"¿Qué enseña la Biblia sobre la gratitud en tiempos difíciles?","109":"¿Qué te dice la Biblia cuando sientes que no vales nada?","172":"¿Qué te dice la Biblia cuando Dios parece estar en silencio?","173":"¿Qué te dice la Biblia cuando cargas con culpa?","174":"¿Qué te dice la Biblia cuando estás cansado de todo?","175":"¿Qué te dice la Biblia cuando alguien te traicionó?","176":"¿Qué te dice la Biblia cuando te sientes solo entre mucha gente?","177":"¿Qué te dice la Biblia cuando las cosas no salen como planeaste?","178":"¿Qué te dice la Biblia cuando extrañas a alguien?","179":"¿Qué te dice la Biblia cuando dudas de tu fe?","180":"¿Qué te dice la Biblia cuando te cuesta perdonar?","181":"¿Qué te dice la Biblia cuando sientes que llegaste tarde?","182":"¿Qué te dice la Biblia cuando tienes que empezar de nuevo?","183":"¿Qué te dice la Biblia cuando la respuesta no llega?","185":"¿Fue una manzana el fruto prohibido?","188":"¿«Ayúdate que Dios te ayudará» está en la Biblia?","189":"¿A Jonás se lo tragó una ballena?","191":"¿El dinero es la raíz de todos los males?","192":"¿Pedro fue crucificado cabeza abajo?","195":"¿Los ángeles tienen alas?","196":"¿«Lucifer» aparece en la Biblia?","199":"¿Cuántos animales subieron al arca?","200":"¿«Dios no te da más de lo que puedes soportar» está en la Biblia?","218":"Oración corta antes de dormir","219":"Oración corta al salir de casa","220":"Oración corta antes de un examen","221":"Oración corta al empezar el trabajo","222":"Oración corta antes de comer","223":"Oración corta por la familia","224":"Oración corta por un amigo enfermo","225":"Oración corta antes de tomar una decisión","226":"Oración corta para dar gracias","227":"Oración corta antes de un viaje","228":"Oración corta por los hijos","229":"Oración corta por tu país","230":"Oración corta para pedir perdón","231":"Oración corta por quien te hizo daño","232":"Oración corta al terminar la semana","233":"Oración corta por los que trabajan lejos de casa","234":"Oración corta para un nuevo comienzo","235":"Mensaje para tu mamá","236":"Mensaje para tu papá","237":"Mensaje para un amigo que se alejó","238":"Mensaje para quien está pasando un mal momento","239":"Mensaje para tu pareja","240":"Mensaje para tus hijos","241":"Mensaje para tus abuelos","242":"Mensaje para quien empieza un trabajo nuevo","243":"Mensaje para quien está lejos de casa","244":"Mensaje para quien está de cumpleaños","245":"Mensaje para un hermano con el que peleaste","246":"Mensaje para quien está en el hospital","247":"Mensaje para quien perdió a alguien","248":"Mensaje para un profesor que te marcó","249":"Mensaje para quien se siente olvidado","250":"Mensaje para quien está a punto de rendirse","251":"Mensaje para ti mismo"};
@@ -730,6 +744,7 @@ function load(){
   mergeJ20(s);
   mergeJ23(s);
   mergeJ24(s);
+  mergeJ25(s);
   return s;
 }
 /* Versión 2.0: solo Jesús. Quita los pendientes que no son de Jesús (lista fija), conserva terminados y en producción con su número,
@@ -784,6 +799,18 @@ function mergeJ23(s){
   });
   s.ideas.sort(function(a,b){return a.n-b.n;});
   s.j23=true;
+  try{ localStorage.setItem(KEY,JSON.stringify(s)); }catch(e){}
+}
+/* Versión 2.5: suma la categoría Oraciones (200 temas) con números nuevos. Una sola vez. */
+function mergeJ25(s){
+  if(s.j25) return;
+  if(!s.ideas) s.ideas=DEFAULTS.map(function(x){ var o={n:x.n,f:x.f,t:x.t}; if(x.tm) o.tm=x.tm; return o; });
+  var mx=0, titles={};
+  s.ideas.forEach(function(x){ titles[x.t]=1; if(x.n>mx) mx=x.n; });
+  ["status","images","times"].forEach(function(k){ Object.keys(s[k]||{}).forEach(function(n){ if(/^\d+$/.test(n)&&+n>mx) mx=+n; }); });
+  J25.forEach(function(x){ if(titles[x[2]]) return; mx++; titles[x[2]]=1; s.ideas.push({n:mx,f:x[0],tm:x[1],t:x[2]}); });
+  s.ideas.sort(function(a,b){return a.n-b.n;});
+  s.j25=true;
   try{ localStorage.setItem(KEY,JSON.stringify(s)); }catch(e){}
 }
 /* Versión 2.4: a los temas PENDIENTES que no nombran a Jesús se les antepone una etiqueta con su nombre. Terminados y en producción no se tocan. Una sola vez. */
@@ -1073,10 +1100,16 @@ function renderChips(){
     b.onclick=function(){ filter=x[0]; renderChips(); renderList(); }; box.appendChild(b);
   });
 }
+var Q="";
+function nrm(t){ return String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,""); }
 function renderList(){
   var ul=document.getElementById("list"); ul.innerHTML="";
-  var L=ofStatus("pend").filter(function(x){ return filter==="ALL"||x.f===filter; });
-  if(!L.length) ul.appendChild(el("li",null,"No hay Shorts pendientes en este filtro."));
+  var base=ofStatus("pend").filter(function(x){ return filter==="ALL"||x.f===filter; });
+  var toks=nrm(Q).split(/\s+/).filter(Boolean);
+  var L=toks.length?base.filter(function(x){ var h=nrm("#"+x.n+" "+x.t+" "+temaObj(tema(x)).name); return toks.every(function(t){ return h.indexOf(t)>=0; }); }):base;
+  var qn=document.getElementById("qn"); qn.hidden=!toks.length;
+  if(toks.length) qn.textContent=L.length+(L.length===1?" coincidencia":" coincidencias")+" de "+base.length+" pendientes. Toca el título para elegirlo sin girar la ruleta.";
+  if(!L.length) ul.appendChild(el("li",null,toks.length?"Sin coincidencias.":"No hay Shorts pendientes en este filtro."));
   L.forEach(function(p){
     var li=el("li",editing===p.n?"edit":""), top=el("div","top");
     var d=el("span","dot"); d.style.background=(FORMATS[p.f]||{hex:"#666"}).hex;
@@ -1108,6 +1141,7 @@ function renderList(){
     ul.appendChild(li);
   });
 }
+document.getElementById("q").oninput=function(){ Q=this.value; renderList(); };
 /* Terminados: en verde y sin botones (no se copian ni se devuelven). */
 function renderDone(){
   var ul=document.getElementById("done"); ul.innerHTML=""; var L=ofStatus("done"), SD=serItems("done");
@@ -1545,10 +1579,16 @@ function renderChips(){
     b.onclick=function(){ filter=c.id; renderChips(); renderList(); }; box.appendChild(b);
   });
 }
+var QL="";
+function nrmL(t){ return String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,""); }
 function renderList(){
   var ul=document.getElementById("L-list"); ul.innerHTML="";
-  var L=ofStatus("pend").filter(function(x){ return !filter||x.c===filter; });
-  if(!L.length) ul.appendChild(el("li",null,"No hay temas pendientes en este filtro."));
+  var base=ofStatus("pend").filter(function(x){ return !filter||x.c===filter; });
+  var toks=nrmL(QL).split(/\s+/).filter(Boolean);
+  var L=toks.length?base.filter(function(x){ var h=nrmL("#"+x.n+" "+x.t+" "+cat(x.c).name); return toks.every(function(t){ return h.indexOf(t)>=0; }); }):base;
+  var qn=document.getElementById("L-qn"); qn.hidden=!toks.length;
+  if(toks.length) qn.textContent=L.length+(L.length===1?" coincidencia":" coincidencias")+" de "+base.length+" pendientes. Toca el título para elegirlo sin girar la ruleta.";
+  if(!L.length) ul.appendChild(el("li",null,toks.length?"Sin coincidencias.":"No hay temas pendientes en este filtro."));
   L.forEach(function(p){
     var li=el("li",editing===p.n?"edit":""), top=el("div","top"), d=el("span","dot"); d.style.background=cat(p.c).hex;
     top.appendChild(d); top.appendChild(el("span","n","#"+p.n));
@@ -1580,6 +1620,7 @@ function renderList(){
     ul.appendChild(li);
   });
 }
+document.getElementById("L-q").oninput=function(){ QL=this.value; renderList(); };
 /* Terminados: en verde y sin botones (no se copian ni se devuelven). */
 function renderDone(){
   var ul=document.getElementById("L-done"); ul.innerHTML=""; var L=ofStatus("done"), SD=serItems("done");
@@ -1876,8 +1917,24 @@ function render(){
   document.getElementById("P-donesum").textContent=done.length+" publicadas de "+ITEMS.length+".";
   if(!done.length) ud.appendChild(el("li",null,"Todavía no marcas ninguna como publicada."));
   done.forEach(function(i){ ud.appendChild(card(i,"done")); });
+  renderSearch();
   draw();
 }
+var PQ="";
+function nrmP(t){ return String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,""); }
+function renderSearch(){
+  var ul=document.getElementById("P-qr"), qn=document.getElementById("P-qn"); ul.innerHTML="";
+  var toks=nrmP(PQ).split(/\s+/).filter(Boolean);
+  if(!toks.length){ qn.hidden=true; return; }
+  var r=[]; for(var i=0;i<ITEMS.length;i++){ if(S.st[i]) continue; var it=ITEMS[i], h=nrmP("#"+(i+1)+" "+NAMES[it[0]]+" "+it[1]+" "+it[2]+" "+it[3]); if(toks.every(function(t){ return h.indexOf(t)>=0; })) r.push(i); }
+  qn.hidden=false; qn.textContent=r.length+(r.length===1?" coincidencia":" coincidencias")+" entre las disponibles"+(r.length>30?" (se muestran 30; afina la búsqueda)":"")+". Toca «Programar» para elegirla sin girar la ruleta.";
+  if(!r.length) ul.appendChild(el("li",null,"Sin coincidencias."));
+  r.slice(0,30).forEach(function(i){
+    var li=el("li"); li.appendChild(tag(i)); li.appendChild(el("div","t big",ITEMS[i][1])); li.appendChild(el("div","ptxt",ITEMS[i][2].slice(0,140)+(ITEMS[i][2].length>140?"…":"")));
+    var a=el("div","acts"); a.appendChild(btn("Programar","main sm",function(){ var d=nextFree(); window.bump(); S.st[i]="prog"; S.dt[i]=d; save(); render(); toast("Programada para el "+fdate(d)); })); li.appendChild(a); ul.appendChild(li);
+  });
+}
+document.getElementById("P-q").oninput=function(){ PQ=this.value; renderSearch(); };
 window.addEventListener("resize",size);
 render(); size();
 try{ document.getElementById("cnt-pub").textContent=window.PubInfo(); }catch(e){}
